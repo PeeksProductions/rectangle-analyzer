@@ -53,8 +53,8 @@ public class RectangleTests
     }
 
     [Theory]
-    [InlineData(2, 2, 2, 8)] // Zero width. Matching Y values.
-    [InlineData(2, 2, 8, 2)] // Zero height. Matching X values.
+    [InlineData(2, 2, 2, 8)] // Zero width. Matching X values.
+    [InlineData(2, 2, 8, 2)] // Zero height. Matching Y values.
     [InlineData(2, 2, 2, 2)] // Identical points. Matching everything.
     public void Constructor_WhenDimensionIsZero_ThrowsArgumentException(
         int x1, int y1, int x2, int y2)
