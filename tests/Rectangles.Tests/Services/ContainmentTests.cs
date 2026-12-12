@@ -37,15 +37,15 @@ public class ContainmentTests
         int y2,
         bool expected)
     {
-        var outer = new Rectangle(
+        var outerRectangle = new Rectangle(
             new Point(0, 0),
             new Point(10, 8));
 
-        var inner = new Rectangle(
+        var innerRectangle = new Rectangle(
             new Point(x1, y1),
             new Point(x2, y2));
 
-        bool actual = RectangleAnalyzer.Contains(outer, inner);
+        bool actual = RectangleAnalyzer.Contains(outerRectangle, innerRectangle);
 
         Assert.Equal(expected, actual);
     }
