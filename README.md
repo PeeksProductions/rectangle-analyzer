@@ -36,3 +36,26 @@ Identical rectangles are considered to contain each other.
 
 Containment is directional. Reversing the arguments may
 produce a different result.
+
+### Intersection
+
+Intersection identifies the unique points shared by the
+boundaries of two axis-aligned rectangles.
+
+The algorithm compares the vertical edges of the first
+rectangle against the horizontal edges of the second
+rectangle, then repeats the comparison in reverse.
+
+A HashSet eliminates duplicate intersection points.
+
+#### Boundary conventions
+
+- Corner touching produces one intersection point.
+- Strict containment produces no boundary intersection points.
+- Shared line segments are represented by their endpoints.
+- Identical rectangles return four unique corner points.
+- The order of returned points is unspecified.
+- Reversing the rectangles produces the same result.
+
+The intersection point collection does not independently
+classify shared line segments. Adjacency is evaluated separately.

@@ -51,9 +51,18 @@ public static class RectangleAnalyzer
         // Extract the horizontal edges
         int[] ys = [horizontalRectangle.Bottom, horizontalRectangle.Top];
 
-        // Generate the candidate coordinates
+        // Generate the candidate coordinates.
         foreach (int x in xs)
         {
+            /* 
+             * In theory, this is quadratic [ O(n²) ] complexity but in practice, it is constant [ O(1) ]
+             * 
+             * Each rectangle always has:
+             *   two vertical edges and two horizontal edges.
+             * Each pass evaluates exactly four candidate points.
+             *
+             * 
+             */
             foreach (int y in ys)
             {
                 if (x >= horizontalRectangle.Left &&
