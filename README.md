@@ -59,3 +59,28 @@ A HashSet eliminates duplicate intersection points.
 
 The intersection point collection does not independently
 classify shared line segments. Adjacency is evaluated separately.
+
+### Adjacency
+
+Two rectangles are adjacent when opposing sides share
+a line segment of positive length and their interiors
+do not overlap.
+
+The algorithm checks for matching opposing boundaries
+and calculates the overlapping interval along the
+perpendicular axis.
+
+#### Classifications
+
+- Proper — Both complete sides coincide.
+- SubLine — One complete side lies within a longer side.
+- Partial — A portion of each side is shared.
+- None — No qualifying shared segment exists.
+
+#### Boundary conventions
+
+- Corner touching does not constitute adjacency.
+- Identical rectangles are not adjacent.
+- Containment does not constitute adjacency.
+- Overlapping interiors do not constitute adjacency.
+- Reversing the arguments produces the same classification.
