@@ -1,5 +1,5 @@
 using Rectangles.Core.Models;
-
+using Rectangles.Core.Enums;
 namespace Rectangles.Core.Services;
 
 public static class RectangleAnalyzer
@@ -76,4 +76,13 @@ public static class RectangleAnalyzer
             }
         }
     }
+    public static AdjacencyType GetAdjacency(
+        Rectangle firstRectangle,
+        Rectangle secondRectangle)
+    {
+        // TODO: Implement Other Adj. Types
+        return AdjacencyType.None;
+    }
 }
+
+
