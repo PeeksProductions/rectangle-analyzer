@@ -87,4 +87,65 @@ public class IntersectionTests
             new Point(5, 0),
             new Point(5, 6));
     }
+
+    /*
+     * Check for Corner Touching edge case.
+                  ┌───────────┐
+                  │           │
+                  │     B     │
+    ┌─────────────●───────────┘
+    │             │
+    │      A      │
+    └─────────────┘
+     *
+     * Both 'AddCrossing' passes will discover the same coordinate.
+     *
+     */
+    [Fact]
+    public void CornerTouch_ReturnsOnePoint()
+    {
+        // The HashSet<Point> should eliminate the duplicate point touching both.
+        AssertPoints(8, 6, 11, 9,
+            new Point(8, 6));
+    }
+
+    /*
+     * Test #1 for "Shared Vertical Edges"
+     *
+     * eg. Vertical (8, 2) and (8, 5)
+     */
+    [Fact]
+    public void SharedVerticalSide_ReturnsEndpoints()
+    {
+        AssertPoints(8, 2, 11, 5,
+            new Point(8, 2),
+            new Point(8, 5));
+    }
+
+    /*
+     * Test #2 for "Shared Horizontal Edges"
+     *
+     * eg. Horizontal (5, 6) and (8, 6)
+     */
+    [Fact]
+    public void PartialHorizontalSide_ReturnsEndpoints()
+    {
+        AssertPoints(5, 6, 11, 9,
+            new Point(5, 6),
+            new Point(8, 6));
+    }
+
+    /*
+     * Test for "Shared Boundary" Containment.
+     *
+     * The ends of a shared segment occur where a perpendicular edge from at least
+     *  one rectangle meets the other rectangle's boundary.
+     */
+    [Fact]
+    public void ContainedWithSharedEdge_ReturnsEndpoints()
+    {
+        AssertPoints(0, 2, 6, 5,
+            new Point(0, 2),
+            new Point(0, 5));
+    }
 }
