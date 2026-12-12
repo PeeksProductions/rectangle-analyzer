@@ -148,4 +148,19 @@ public class IntersectionTests
             new Point(0, 2),
             new Point(0, 5));
     }
+
+    /*
+     * Test for "Identical Rectangles"
+     *
+     * Two identical rectangles share all four boundary points.
+     */
+    [Fact]
+    public void IdenticalRectangles_ReturnFourDistinctCorners()
+    {
+        AssertPoints(0, 0, 8, 6,
+            new Point(0, 0),
+            new Point(0, 6),
+            new Point(8, 0),
+            new Point(8, 6));
+    }
 }
