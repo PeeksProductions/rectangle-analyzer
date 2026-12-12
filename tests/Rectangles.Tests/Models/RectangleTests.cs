@@ -66,4 +66,18 @@ public class RectangleTests
         Assert.Throws<ArgumentException>(
             () => new Rectangle(firstPoint, secondPoint));
     }
+
+    [Fact] // We ought to check for 'int' arithmetic before values are converted to Longs
+    public void Constructor_WithExtremeCoordinates_AvoidsOverflow()
+    {
+        // int Min = -2,147,483,648; int Max = 2,147,483,647;
+        var firstPoint = new Point(int.MinValue, int.MinValue);
+        var secondPoint = new Point(int.MaxValue, int.MaxValue);
+
+        var rectangle = new Rectangle(firstPoint, secondPoint);
+
+        // int Max - int Min = 4,294,967,295;
+        Assert.Equal(4_294_967_295L, rectangle.Width);
+        Assert.Equal(4_294_967_295L, rectangle.Height);
+    }
 }
