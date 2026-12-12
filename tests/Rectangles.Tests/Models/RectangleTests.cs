@@ -32,4 +32,38 @@ public class RectangleTests
         Assert.Equal(8L, rectangle.Width);
         Assert.Equal(6L, rectangle.Height);
     }
+
+    [Theory]
+    [InlineData(2, 3, 10, 8)]
+    [InlineData(10, 8, 2, 3)]
+    [InlineData(2, 8, 10, 3)]
+    [InlineData(10, 3, 2, 8)]
+    public void Constructor_NormalizesOppositeCorners(
+        int x1, int y1, int x2, int y2)
+    {
+        var firstPoint = new Point(x1, y1);
+        var secondPoint = new Point(x2, y2);
+
+        var rectangle = new Rectangle(firstPoint, secondPoint);
+
+        Assert.Equal(2, rectangle.Left);
+        Assert.Equal(10, rectangle.Right);
+        Assert.Equal(3, rectangle.Bottom);
+        Assert.Equal(8, rectangle.Top);
+    }
+
+    [Theory]
+    [InlineData(2, 2, 2, 8)] // Zero width. Matching Y values.
+    [InlineData(2, 2, 8, 2)] // Zero height. Matching X values.
+    [InlineData(2, 2, 2, 2)] // Identical points. Matching everything.
+    public void Constructor_WhenDimensionIsZero_ThrowsArgumentException(
+        int x1, int y1, int x2, int y2)
+    {
+        var firstPoint = new Point(x1, y1);
+        var secondPoint = new Point(x2, y2);
+
+        // No need to check for exact text message.
+        Assert.Throws<ArgumentException>(
+            () => new Rectangle(firstPoint, secondPoint));
+    }
 }
