@@ -19,4 +19,34 @@ public class ContainmentTests
         Assert.True(RectangleAnalyzer.Contains(outerRectangle, innerRectangle));
         Assert.False(RectangleAnalyzer.Contains(innerRectangle, outerRectangle));
     }
+
+    [Theory]
+    [InlineData(0, 2, 6, 5, true)]     // Shares the left boundary
+    [InlineData(0, 0, 10, 8, true)]    // Identical bounds
+    [InlineData(6, 5, 2, 2, true)]     // Reversed corners
+    [InlineData(-1, 2, 6, 5, false)]   // Extends past the left
+    [InlineData(2, 2, 11, 5, false)]   // Extends past the right
+    [InlineData(2, -1, 6, 5, false)]   // Extends below
+    [InlineData(2, 2, 6, 9, false)]    // Extends above
+    [InlineData(10, 2, 12, 5, false)]  // Touches from outside
+    [InlineData(12, 2, 14, 5, false)]  // Completely separate
+    public void Contains_ChecksAllFourBoundaries(
+        int x1,
+        int y1,
+        int x2,
+        int y2,
+        bool expected)
+    {
+        var outer = new Rectangle(
+            new Point(0, 0),
+            new Point(10, 8));
+
+        var inner = new Rectangle(
+            new Point(x1, y1),
+            new Point(x2, y2));
+
+        bool actual = RectangleAnalyzer.Contains(outer, inner);
+
+        Assert.Equal(expected, actual);
+    }
 }
