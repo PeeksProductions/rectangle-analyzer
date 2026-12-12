@@ -1,7 +1,10 @@
 using Rectangles.Core.Models;
 
 namespace Rectangles.Tests.Models;
-/*
+
+public class RectangleTests
+{
+    /*
                   Y
                   ↑
        4    ┌─────┼──────────┐ (5,4)
@@ -14,9 +17,7 @@ namespace Rectangles.Tests.Models;
 
     Width  = 5 - (-3) = 8
     Height = 4 - (-2) = 6
- */
-public class RectangleTests
-{
+    */
     [Fact]
     public void Constructor_WhenRectangleCrossesOrigin_CalculatesDimensions()
     {
