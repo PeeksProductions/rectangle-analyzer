@@ -80,9 +80,67 @@ public static class RectangleAnalyzer
         Rectangle firstRectangle,
         Rectangle secondRectangle)
     {
-        // TODO: Implement Other Adj. Types
+        ArgumentNullException.ThrowIfNull(firstRectangle);
+        ArgumentNullException.ThrowIfNull(secondRectangle);
+
+        // Check for contingent edges
+        if (firstRectangle.Right == secondRectangle.Left ||
+            firstRectangle.Left == secondRectangle.Right)
+        {
+            return ClassifyAdjacencyOverlap(
+                firstRectangle.Bottom,
+                firstRectangle.Top,
+                secondRectangle.Bottom,
+                secondRectangle.Top);
+        }
+
+        // No contingency means no adjacency
         return AdjacencyType.None;
     }
+
+    private static AdjacencyType ClassifyAdjacencyOverlap(
+        int aStart,
+        int aEnd,
+        int bStart,
+        int bEnd)
+    {
+        // Determine the overlap
+        int start = Math.Max(aStart, bStart);
+        int end = Math.Min(aEnd, bEnd);
+
+        // Eliminate invalid adjacency
+        if (start >= end)
+            return AdjacencyType.None;
+
+        /* Determine whether complete sides are covered. Eg.,
+         *      A       = [0, 6]
+         *      B       = [2, 5]
+         *      Overlap = [2, 5]
+         */
+        bool coversA = start == aStart && end == aEnd;
+        bool coversB = start == bStart && end == bEnd;
+
+        /* Cont. Prev. Example.
+         *      coversA = false;
+         *      coversB = true;
+         */
+
+         /*
+         *  | coversA | coversB | Classification |
+
+            | True    | True    | Proper  |
+            | True    | False   | SubLine |
+            | False   | True    | SubLine |
+            | False   | False   | Partial |
+         *
+         */
+
+        if (coversA && coversB)
+            return AdjacencyType.Proper;
+
+        if (coversA || coversB)
+            return AdjacencyType.SubLine;
+
+        return AdjacencyType.Partial;
+    }
 }
-
-
