@@ -62,4 +62,29 @@ public class IntersectionTests
     {
         AssertPoints(x1, y1, x2, y2);
     }
+
+    /*
+     * Check for Cross Shaped edge case.
+              ┌───────┐
+              │       │
+    ┌─────────●───────●─────────┐
+    │         │       │         │
+    │         │       │         │
+    └─────────●───────●─────────┘
+              │       │
+              └───────┘
+     *
+     * Neither rectangle contains a corner of the other rectangle, yet four intersection points exist.
+     *
+     */
+
+    [Fact]
+    public void CrossShape_ReturnsFourPoints()
+    {
+        AssertPoints(3, -2, 5, 8,
+            new Point(3, 0),
+            new Point(3, 6),
+            new Point(5, 0),
+            new Point(5, 6));
+    }
 }
