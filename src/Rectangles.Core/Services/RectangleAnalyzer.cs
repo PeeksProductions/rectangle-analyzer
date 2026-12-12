@@ -55,7 +55,8 @@ public static class RectangleAnalyzer
         foreach (int x in xs)
         {
             /* 
-             * In theory, this is quadratic [ O(n²) ] complexity but in practice, it is constant [ O(1) ]
+             * This may appear to be quadratic [ O(n²) ] complexity at a glance
+             * but in practice, it is constant [ O(1) ]
              * 
              * Each rectangle always has:
              *   two vertical edges and two horizontal edges.
