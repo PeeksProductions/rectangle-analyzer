@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Rectangles.Console/Rectangles.Console.csproj" />
+    <Project Path="src/Rectangles.Core/Rectangles.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Rectangles.Tests/Rectangles.Tests.csproj" />
+  </Folder>
+</Solution>
