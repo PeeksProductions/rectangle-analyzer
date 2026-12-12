@@ -11,6 +11,23 @@ public class AdjacencyTests
     [InlineData(8, 0, 11, 6, AdjacencyType.Proper)]
     [InlineData(8, 2, 11, 5, AdjacencyType.SubLine)]
     [InlineData(8, 4, 11, 9, AdjacencyType.Partial)]
+
+    // Horizontal adjacency
+    [InlineData(0, 6, 8, 9, AdjacencyType.Proper)] // Complete horizontal side
+    [InlineData(2, 6, 8, 9, AdjacencyType.SubLine)] // Shorter horizontal side
+    [InlineData(5, 6, 11, 9, AdjacencyType.Partial)]// Partial horizontal overlap
+
+    // Additional vertical scenarios
+    [InlineData(8, -2, 11, 8, AdjacencyType.SubLine)] // B has the longer side
+    [InlineData(8, -2, 11, 4, AdjacencyType.Partial)] // Equal-length, offset sides
+
+    // No adjacency
+    [InlineData(8, 6, 11, 9, AdjacencyType.None)] // Corner touching. (Handled Elsewhere)
+    [InlineData(8, 7, 11, 9, AdjacencyType.None)] // Gap along Y
+    [InlineData(9, 0, 12, 6, AdjacencyType.None)] // Gap along X
+    [InlineData(4, 2, 11, 8, AdjacencyType.None)] // Overlapping interiors
+    [InlineData(0, 2, 6, 5, AdjacencyType.None)] // Containment with shared boundary
+    [InlineData(0, 0, 8, 6, AdjacencyType.None)] // Identical rectangles
     public void GetAdjacency_ClassifiesBothOrders(
         int x1,
         int y1,

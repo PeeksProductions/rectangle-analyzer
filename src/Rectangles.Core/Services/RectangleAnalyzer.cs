@@ -83,7 +83,7 @@ public static class RectangleAnalyzer
         ArgumentNullException.ThrowIfNull(firstRectangle);
         ArgumentNullException.ThrowIfNull(secondRectangle);
 
-        // Check for contingent edges
+        // Vertical contingent Shared Edges Checked
         if (firstRectangle.Right == secondRectangle.Left ||
             firstRectangle.Left == secondRectangle.Right)
         {
@@ -92,6 +92,17 @@ public static class RectangleAnalyzer
                 firstRectangle.Top,
                 secondRectangle.Bottom,
                 secondRectangle.Top);
+        }
+
+        // Horizontal contingent Shared Edges Checked
+        if (firstRectangle.Top == secondRectangle.Bottom ||
+            firstRectangle.Bottom == secondRectangle.Top)
+        {
+            return ClassifyAdjacencyOverlap(
+                firstRectangle.Left,
+                firstRectangle.Right,
+                secondRectangle.Left,
+                secondRectangle.Right);
         }
 
         // No contingency means no adjacency
