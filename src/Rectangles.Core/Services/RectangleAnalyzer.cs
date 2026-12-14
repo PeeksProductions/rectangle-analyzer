@@ -77,7 +77,8 @@ public static class RectangleAnalyzer
         //     +---------------+
         //
         // The first pass finds (8, 2). Swapping roles finds (4, 6).
-        // A shared segment also ends where a perpendicular edge meets it.
+        // Each end of a shared segment is a corner of at least one rectangle.
+        // Its perpendicular edge finds that endpoint in one of these passes.
         AddCrossings(firstRectangle, secondRectangle, points);
         AddCrossings(secondRectangle, firstRectangle, points);
 
@@ -135,7 +136,8 @@ public static class RectangleAnalyzer
         ArgumentNullException.ThrowIfNull(firstRectangle);
         ArgumentNullException.ThrowIfNull(secondRectangle);
 
-        // Check opposing sides, then measure overlap along the shared line.
+        // Opposing sides put the interiors on opposite sides of the line.
+        // Matching two left sides, for example, could count containment.
         // The # marks show the part shared by A and B.
         //
         //     Vertical (compare Y)       Horizontal (compare X)
@@ -174,6 +176,7 @@ public static class RectangleAnalyzer
         int bEnd)
     {
         // A corner gives start == end. A gap gives start > end.
+        // Direct comparisons avoid overflow when endpoints are far apart.
         int start = Math.Max(aStart, bStart);
         int end = Math.Min(aEnd, bEnd);
 

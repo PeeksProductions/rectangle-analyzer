@@ -4,6 +4,26 @@ Compare two axis-aligned rectangles with a C# library or console app. Find where
 their boundaries meet, whether one contains the other, and how much of a side
 they share.
 
+## Two-point abstraction
+
+Each rectangle is defined by **two diagonally opposite corners**. Because the
+sides are parallel to the X and Y axes, the two X values determine the left and
+right edges, and the two Y values determine the bottom and top edges.
+
+In the built-in examples, rectangle A uses `(0, 0)` and `(8, 6)`. The asterisks
+mark those two input points.
+
+```text
+(0, 6) +---------------* (8, 6)
+       |               |
+       |       A       |
+       |               |
+(0, 0) *---------------+ (8, 0)
+```
+
+You can also use the other diagonal, `(0, 6)` and `(8, 0)`, to define the same
+rectangle. Either pair works in either order.
+
 ## Quick start
 
 With the **.NET 11 SDK** installed, run all ten examples from the repository root
@@ -11,6 +31,13 @@ in PowerShell or a Linux shell.
 
 ```sh
 dotnet run --project src/Rectangles.Console
+```
+
+To draw each pair directly below its results, add `--draw` or `--graph` after
+the `--` separator. Both flags do the same thing.
+
+```sh
+dotnet run --project src/Rectangles.Console -- --draw
 ```
 
 ### Same points, different relationships
@@ -47,6 +74,43 @@ Custom rectangles
 
 This reproduces the rightmost drawing. B's entire left side lies along part of
 A's right side, so the console reports `SubLine`.
+
+### Draw a custom pair
+
+Put either flag before or after the eight coordinates. This command draws the
+same example in the terminal.
+
+```sh
+dotnet run --project src/Rectangles.Console -- --graph 0 0 8 6 8 2 11 5
+```
+
+```text
+  A ───   B ┄┄┄   ═ shared edge   ● boundary point
+
+  6  ┌───────────────────────────────┐
+     │                               │
+  5  │                               ●┄┄┄┄┄┄┄┄┄┄┄┓
+     │                               ║           ┆
+     │                               ║           ┆
+     │                               ║     B     ┆
+     │               A               ║           ┆
+     │                               ║           ┆
+  2  │                               ●┄┄┄┄┄┄┄┄┄┄┄┛
+     │                               │
+     │                               │
+     │                               │
+  0  └───────────────────────────────┘
+     0                               8          11
+```
+
+Read X along the bottom and Y up the left. The two dots mark the ends of the
+shared edge. Try changing B's first X from `8` to `6` to see two crossings,
+or to `9` to open a gap.
+
+The drawing fits a small grid. Closely spaced edges may be spread apart so
+they stay visible. The coordinate labels give the exact values. The console
+uses ASCII symbols when its encoding isn't UTF-8. Redirecting output or setting
+`NO_COLOR` turns off color.
 
 ### Input and errors
 
@@ -145,11 +209,13 @@ and a validation message.
   and [Rectangle](src/Rectangles.Core/Models/Rectangle.cs) types. Width and height
   use 64-bit arithmetic so the full span of two 32-bit coordinates fits.
 - [Rectangles.Console](src/Rectangles.Console/Program.cs) handles the demonstrations,
-  custom input, validation messages, and output formatting. The library and console
-  use only the .NET standard libraries.
+  custom input, and validation messages. [RectangleDrawing](src/Rectangles.Console/RectangleDrawing.cs)
+  draws the outlines and the points returned by the analyzer. Both projects use
+  only the .NET standard libraries.
 - [Rectangles.Tests](tests/Rectangles.Tests) covers the models and algorithms,
   including null arguments, reversed corners, shared boundaries, symmetry, and
-  extreme coordinates. NuGet restores xUnit, its Visual Studio test adapter,
+  extreme coordinates. It also runs the console to test both drawing flags.
+  NuGet restores xUnit, its Visual Studio test adapter,
   Microsoft.NET.Test.Sdk, and the Coverlet collector. The [test project](tests/Rectangles.Tests/Rectangles.Tests.csproj)
   specifies package versions.
 

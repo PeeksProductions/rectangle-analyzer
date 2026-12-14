@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Rectangles.Core\Rectangles.Core.csproj" />
+    <ProjectReference Include="..\..\src\Rectangles.Console\Rectangles.Console.csproj" />
   </ItemGroup>
 
 </Project>

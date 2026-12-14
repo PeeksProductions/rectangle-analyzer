@@ -7,29 +7,36 @@ const string usage = """
     Each group of four gives two opposite corners of one rectangle.
     Order    Ax1 Ay1 Ax2 Ay2 Bx1 By1 Bx2 By2
     Example  0 0 8 6 8 2 11 5
+    Drawing  Add --graph or --draw to show each pair in the terminal.
+    Example  --draw 0 0 8 6 8 2 11 5
     Help     --help or -h
     """;
 
-if (args.Length == 0)
+// Remove only the two drawing flags before counting coordinates. This lets
+// either flag move around without treating negative numbers as options.
+var input = args.Where(arg => arg is not ("--graph" or "--draw")).ToArray();
+bool draw = input.Length != args.Length;
+
+if (input.Length == 0)
 {
     RunExamples();
     return 0;
 }
 
-if (args is ["--help"] or ["-h"])
+if (input is ["--help"] or ["-h"])
 {
     Console.WriteLine(usage);
     return 0;
 }
 
-if (args.Length != 8)
+if (input.Length != 8)
 {
     Console.Error.WriteLine(usage);
     return 1;
 }
 
-var a = ParseRectangle("A", args[..4]);
-var b = ParseRectangle("B", args[4..]);
+var a = ParseRectangle("A", input[..4]);
+var b = ParseRectangle("B", input[4..]);
 
 if (a is null || b is null)
 {
@@ -72,11 +79,12 @@ static Rectangle MakeRectangle(int x1, int y1, int x2, int y2)
         new Point(x2, y2));
 }
 
-static void ShowAnalysis(
+void ShowAnalysis(
     string title,
     Rectangle a,
     Rectangle b)
 {
+    // The text and the drawing use the same points, computed before scaling.
     var points = RectangleAnalyzer.GetIntersectionPoints(a, b);
 
     // A set has no guaranteed order. Sort for reproducible console output.
@@ -96,10 +104,16 @@ static void ShowAnalysis(
     Console.WriteLine($"  B contains A     {RectangleAnalyzer.Contains(b, a)}");
     Console.WriteLine($"  Boundary points  {coordinates}");
     Console.WriteLine($"  Adjacency        {RectangleAnalyzer.GetAdjacency(a, b)}");
+    if (draw)
+    {
+        Console.WriteLine();
+        RectangleDrawing.Write(a, b, points);
+    }
+
     Console.WriteLine();
 }
 
-static void RunExamples()
+void RunExamples()
 {
     // Keep A fixed in all ten examples so only B changes between drawings.
     // The README shows the same pairs with their boundary points marked.
