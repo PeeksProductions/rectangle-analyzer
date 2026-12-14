@@ -4,8 +4,11 @@ namespace Rectangles.Tests.Models;
 
 public class PointTests
 {
-    // Two passes can find the same corner. Point compares by coordinates.
-    // (2, 5) from A and (2, 5) from B give one entry in the set.
+    // Both passes find the same corner. Point compares by coordinates.
+    //
+    //     Pass 1  (2, 5) --+
+    //                      +--> HashSet<Point> { (2, 5) }
+    //     Pass 2  (2, 5) --+
     [Fact]
     public void EqualPoints_AppearOnlyOnceInHashSet()
     {

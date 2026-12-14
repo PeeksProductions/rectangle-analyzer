@@ -42,7 +42,14 @@ public class IntersectionTests
         Assert.True(actual.SetEquals(reversed));
     }
 
-    // rectangles with no boundary intersections
+    // The outlines never meet in either case.
+    //
+    //        B inside A            Gap between A and B
+    //     +-------------+          +------+   +-----+
+    //     | A  +-----+  |          |      |   |     |
+    //     |    |  B  |  |          |   A  |   |  B  |
+    //     |    +-----+  |          |      |   |     |
+    //     +-------------+          +------+   +-----+
     [Theory]
     [InlineData(2, 1, 6, 5)]   // Strictly inside
     [InlineData(10, 1, 12, 5)] // Gap along X
@@ -56,7 +63,7 @@ public class IntersectionTests
         AssertPoints(x1, y1, x2, y2);
     }
 
-    // No corner lies inside the other rectangle, yet four edges cross.
+    // No corner is inside the other rectangle, yet the outlines cross four times.
     //
     //             +---+
     //             | B |
@@ -90,15 +97,14 @@ public class IntersectionTests
             new Point(8, 6));
     }
 
-    // The same two endpoints occur when B touches A from either side.
-    // The asterisks are (8, 5) and (8, 2). The # marks the shared line.
+    // B touches A's right side from outside. The two * marks are the
+    // endpoints of the shared segment (#).
     //
-    //       B outside A             B inside A
-    //     +-----------+           +-----------+
-    //     |           *-----+     |     +-----*
-    //     |     A     #  B  |     |  A  |  B  #
-    //     |           *-----+     |     +-----*
-    //     +-----------+           +-----------+
+    //     +-----------+
+    //     |           *-----+  (8, 5)
+    //     |     A     #  B  |
+    //     |           *-----+  (8, 2)
+    //     +-----------+
     [Fact]
     public void SharedVerticalSide_ReturnsEndpoints()
     {
@@ -122,7 +128,14 @@ public class IntersectionTests
             new Point(8, 6));
     }
 
-    // B touches A's left side from the inside, from Y = 2 to 5.
+    // B touches A's left side from inside. A contains B, and the
+    // shared segment still contributes two endpoints.
+    //
+    //             +---------------+
+    //      (0, 5) *-----------+   |
+    //             #     B     | A |
+    //      (0, 2) *-----------+   |
+    //             +---------------+
     [Fact]
     public void ContainedWithSharedEdge_ReturnsEndpoints()
     {

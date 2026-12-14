@@ -32,8 +32,13 @@ public sealed class Rectangle
     /// </exception>
     public Rectangle(Point firstCorner, Point secondCorner)
     {
-        // Equal X values give a vertical line. Equal Y values give a
-        // horizontal line. If both match, the corners collapse to a point.
+        // Both dimensions must be positive. These inputs collapse to a
+        // line or a single point.
+        //
+        //     Equal X       Equal Y       Both equal
+        //        *
+        //        |          *-----*           *
+        //        *
         if (firstCorner.X == secondCorner.X)
         {
             throw new ArgumentException(

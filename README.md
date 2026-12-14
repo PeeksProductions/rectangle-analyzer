@@ -1,8 +1,8 @@
 # Rectangle analyzer
 
-This C# library and console app compares two axis-aligned rectangles. It reports
-where their boundaries meet, whether one contains the other, and how much of a
-side they share.
+Compare two axis-aligned rectangles with a C# library or console app. Find where
+their boundaries meet, whether one contains the other, and how much of a side
+they share.
 
 ## Quick start
 
@@ -15,14 +15,15 @@ dotnet run --project src/Rectangles.Console
 
 ### Same points, different relationships
 
-Keep **A** fixed from `(0, 0)` to `(8, 6)`. Move **B** across A's right side.
-All three pairs below return the same two points, `(8, 2)` and `(8, 5)`.
+Keep **A** (solid) fixed from `(0, 0)` to `(8, 6)` and change the X coordinates
+of **B** (dashed). The **dots** mark boundary points and the **thick lines**
+mark shared segments.
 
 ![B crosses A from (6, 2) to (11, 5), lies inside A from (6, 2) to (8, 5), or sits outside A from (8, 2) to (11, 5).](docs/diagrams/same-points.svg)
 
-The solid outline is A and the dashed outline is B. **Dots** mark the reported
-points. A **thick line** marks a shared segment. Only the middle pair shows
-containment. Only the last pair shows adjacency.
+All three pairs return `(8, 2)` and `(8, 5)`. On the left, B crosses A's right
+side twice. In the middle, B touches that side from inside A. On the right, B
+touches it from outside A. Only the last pair is adjacent.
 
 ## Analyze your own rectangles
 
@@ -73,13 +74,13 @@ has a corner inside the other.
 `GetIntersectionPoints(a, b)` checks A's vertical edges against B's horizontal
 edges, then swaps their roles. A point must lie on both finite edges.
 A `HashSet<Point>` counts a shared corner once, even if both passes find it.
-The console sorts the points by X, then Y.
+The library returns an unordered set. The console sorts it by X, then Y.
 
 ### Containment
 
 `Contains(outer, inner)` checks whether the inner rectangle fits within the
 outer rectangle on **both axes**. Touching a boundary is allowed. A contains B
-in all three examples below. Only the identical pair also gives `B contains A`.
+in all three examples below. B also contains A when the rectangles are identical.
 
 ![B fits entirely inside A, shares A's bottom and left edges, or coincides with A. The three cases report zero, three, and four boundary points.](docs/diagrams/containment.svg)
 
@@ -102,7 +103,8 @@ sides. Follow the thick line to see how much of each side it covers.
 
 For vertical sides, compare the Y ranges. For horizontal sides, compare the X
 ranges. The overlap starts at the larger lower bound and ends at the smaller
-upper bound. If the start equals the end, the rectangles share just one point.
+upper bound. Equal bounds mean corner contact. If the start exceeds the end,
+there is a gap.
 
 Swapping A and B preserves the adjacency classification and the intersection
 points. The console checks containment in both directions because it can change.
