@@ -163,4 +163,31 @@ public class IntersectionTests
             new Point(8, 0),
             new Point(8, 6));
     }
+
+    /*
+    * Tests to see if it can return exactly three distinct intersection points. 
+    *
+    * Eg.
+    * Rectangle B is contained within rectangle A and shares two perpendicular boundary segments.
+    *
+    * (0,6) ┌──────────────────────┐
+            │                      │
+            │          A           │
+      (0,3) ●───────────┐          │
+            ║           │          │
+            ║     B     │          │
+      (0,0) ●═══════════●──────────┘
+                 (4,0)       (8,0)
+    *
+    *
+    */
+
+    [Fact]
+    public void TwoSharedEdges_ReturnThreeDistinctEndpoints()
+    {
+        AssertPoints(0, 0, 4, 3,
+            new Point(0, 0),
+            new Point(4, 0),
+            new Point(0, 3));
+    }
 }

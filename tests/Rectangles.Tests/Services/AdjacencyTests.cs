@@ -28,6 +28,7 @@ public class AdjacencyTests
     [InlineData(4, 2, 11, 8, AdjacencyType.None)] // Overlapping interiors
     [InlineData(0, 2, 6, 5, AdjacencyType.None)] // Containment with shared boundary
     [InlineData(0, 0, 8, 6, AdjacencyType.None)] // Identical rectangles
+    [InlineData(8, 5, 11, 8, AdjacencyType.Partial)] // Minimum positive overlap of one unit.
     public void GetAdjacency_ClassifiesBothOrders(
         int x1,
         int y1,
