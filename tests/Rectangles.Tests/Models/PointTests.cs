@@ -4,18 +4,8 @@ namespace Rectangles.Tests.Models;
 
 public class PointTests
 {
-    /*
-    *       Input                 HashSet<Point>
-
-            (2, 5) ────┐
-            (2, 5) ────┴──────────► (2, 5)
-
-            (8, 5) ────┐
-            (8, 5) ────┴──────────► (8, 5)
-    *
-    *
-    * Eliminate Duplicate Points. Useful for 'Intersection' checks.
-    */
+    // Two passes can find the same corner. Point compares by coordinates.
+    // (2, 5) from A and (2, 5) from B give one entry in the set.
     [Fact]
     public void EqualPoints_AppearOnlyOnceInHashSet()
     {

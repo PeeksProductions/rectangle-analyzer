@@ -16,7 +16,6 @@ public class IntersectionTests
             new Point(4, 6));
     }
 
-    // Reusable Helper
     private static void AssertPoints(
         int x1,
         int y1,
@@ -57,21 +56,16 @@ public class IntersectionTests
         AssertPoints(x1, y1, x2, y2);
     }
 
-    /*
-     * Check for Cross Shaped edge case.
-              ┌───────┐
-              │       │
-    ┌─────────●───────●─────────┐
-    │         │       │         │
-    │         │       │         │
-    └─────────●───────●─────────┘
-              │       │
-              └───────┘
-     *
-     * Neither rectangle contains a corner of the other rectangle, yet four intersection points exist.
-     *
-     */
-
+    // No corner lies inside the other rectangle, yet four edges cross.
+    //
+    //             +---+
+    //             | B |
+    //       +-----*---*-----+  Y = 6
+    //       | A   |   |     |
+    //       +-----*---*-----+  Y = 0
+    //             |   |
+    //             +---+
+    //             3   5        X
     [Fact]
     public void CrossShape_ReturnsFourPoints()
     {
@@ -82,32 +76,29 @@ public class IntersectionTests
             new Point(5, 6));
     }
 
-    /*
-     * Check for Corner Touching edge case.
-                  ┌───────────┐
-                  │           │
-                  │     B     │
-    ┌─────────────●───────────┘
-    │             │
-    │      A      │
-    └─────────────┘
-     *
-     * Both 'AddCrossing' passes will discover the same coordinate.
-     *
-     */
+    //               +-----+
+    //               |  B  |
+    //     +---------*-----+  (8, 6)
+    //     |    A    |
+    //     +---------+
+    //
+    // Both passes find the same corner. The result contains it once.
     [Fact]
     public void CornerTouch_ReturnsOnePoint()
     {
-        // The HashSet<Point> should eliminate the duplicate point touching both.
         AssertPoints(8, 6, 11, 9,
             new Point(8, 6));
     }
 
-    /*
-     * Test #1 for "Shared Vertical Edges"
-     *
-     * eg. Vertical (8, 2) and (8, 5)
-     */
+    // The same two endpoints occur when B touches A from either side.
+    // The asterisks are (8, 5) and (8, 2). The # marks the shared line.
+    //
+    //       B outside A             B inside A
+    //     +-----------+           +-----------+
+    //     |           *-----+     |     +-----*
+    //     |     A     #  B  |     |  A  |  B  #
+    //     |           *-----+     |     +-----*
+    //     +-----------+           +-----------+
     [Fact]
     public void SharedVerticalSide_ReturnsEndpoints()
     {
@@ -116,11 +107,13 @@ public class IntersectionTests
             new Point(8, 5));
     }
 
-    /*
-     * Test #2 for "Shared Horizontal Edges"
-     *
-     * eg. Horizontal (5, 6) and (8, 6)
-     */
+    // The shared part of A's top side runs from (5, 6) to (8, 6).
+    //
+    //               +-----------+
+    //               |     B     |
+    //     +---------*#####*-----+
+    //     |      A        |
+    //     +---------------+
     [Fact]
     public void PartialHorizontalSide_ReturnsEndpoints()
     {
@@ -129,12 +122,7 @@ public class IntersectionTests
             new Point(8, 6));
     }
 
-    /*
-     * Test for "Shared Boundary" Containment.
-     *
-     * The ends of a shared segment occur where a perpendicular edge from at least
-     *  one rectangle meets the other rectangle's boundary.
-     */
+    // B touches A's left side from the inside, from Y = 2 to 5.
     [Fact]
     public void ContainedWithSharedEdge_ReturnsEndpoints()
     {
@@ -143,12 +131,7 @@ public class IntersectionTests
             new Point(0, 5));
     }
 
-    /*
-     * Test for "Identical Rectangles"
-     *
-     * Identical rectangles share their entire boundary.
-     * The result contains the four distinct corners.
-     */
+    // All four sides coincide. Each corner ends two shared segments.
     [Fact]
     public void IdenticalRectangles_ReturnFourDistinctCorners()
     {
@@ -159,24 +142,14 @@ public class IntersectionTests
             new Point(8, 6));
     }
 
-    /*
-    * Tests to see if it can return exactly three distinct intersection points. 
-    *
-    * Eg.
-    * Rectangle B is contained within rectangle A and shares two perpendicular boundary segments.
-    *
-    * (0,6) ┌──────────────────────┐
-            │                      │
-            │          A           │
-      (0,3) ●───────────┐          │
-            ║           │          │
-            ║     B     │          │
-      (0,0) ●═══════════●──────────┘
-                 (4,0)       (8,0)
-    *
-    *
-    */
-
+    // Two segments share (0, 0), leaving three distinct endpoints.
+    //
+    //             +---------------+
+    //             |       A       |
+    //      (0, 3) *-------+       |
+    //             #   B   |       |
+    //      (0, 0) *#######*-------+
+    //                   (4, 0)
     [Fact]
     public void TwoSharedEdges_ReturnThreeDistinctEndpoints()
     {

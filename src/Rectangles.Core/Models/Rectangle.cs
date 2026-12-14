@@ -1,49 +1,24 @@
 namespace Rectangles.Core.Models;
 
-/* Two Opposite Corners Implementation.
- We only need two Cartesian points.
-
-Eg.
-
-   Y
-   ↑
-10 │
-9  │
-8  │      ┌───────────────────────┐ (10,8)
-7  │      │                       │
-6  │      │                       │
-5  │      │                       │
-4  │      │                       │
-3  │      │                       │
-2  │ (2,2)└───────────────────────┘
-1  │
-0  └────────────────────────────────────→ X
-       1  2  3  4  5  6  7  8  9  10
-    
-    This simplifies the structure, however,
-    it can introduce complications of points
-    sharing an axis value.
-
-eg. Where X's are equal.
-        (2,8)
-          │
-          │
-          │
-          │
-        (2,2)
-
-eg. Where Y's are equal.
-    (2,2) ───────────── (8,2)
-*/
+// Either diagonal defines the same rectangle. The constructor puts the
+// smaller X on the left and the smaller Y at the bottom.
+//
+//             Left = 2        Right = 10
+//                 |               |
+//     Top = 8     +---------------+  (10, 8)
+//                 |               |
+//                 |               |  Height = 6
+//     Bottom = 2  +---------------+
+//              (2, 2)   Width = 8
 public sealed class Rectangle
 {
-    // We want only immutable rectangles so as not to complicate comparison
     public int Left { get; }
     public int Right { get; }
     public int Top { get; }
     public int Bottom { get; }
 
-    // derived from boundaries.
+    // Cast before subtracting. The distance from int.MinValue to
+    // int.MaxValue is 4,294,967,295, which exceeds int.MaxValue.
     public long Width => (long) Right - Left;
     public long Height => (long) Top - Bottom;
 
@@ -57,7 +32,8 @@ public sealed class Rectangle
     /// </exception>
     public Rectangle(Point firstCorner, Point secondCorner)
     {
-        // These exceptions prohibit the creation of lines
+        // Equal X values give a vertical line. Equal Y values give a
+        // horizontal line. If both match, the corners collapse to a point.
         if (firstCorner.X == secondCorner.X)
         {
             throw new ArgumentException(
@@ -70,13 +46,6 @@ public sealed class Rectangle
                 "A rectangle must have a positive height.");
         }
 
-        /* 
-         * We use Longs because subtracting two valid ints
-         * can produce an inordinately large value.
-         *
-         * Coordinate normalization.
-         * Uniform Range between points regardless of order of arithmetic performed
-         */
         Left = Math.Min(firstCorner.X, secondCorner.X);
         Right = Math.Max(firstCorner.X, secondCorner.X);
 

@@ -64,8 +64,7 @@ static Rectangle? ParseRectangle(string name, string[] input)
     }
 }
 
-// convenience function for constructing rectangles from console inputs only.
-// Not used in the unit tests.
+// Convert the two input corners into the model used by the analyzer.
 static Rectangle MakeRectangle(int x1, int y1, int x2, int y2)
 {
     return new Rectangle(
@@ -73,7 +72,6 @@ static Rectangle MakeRectangle(int x1, int y1, int x2, int y2)
         new Point(x2, y2));
 }
 
-// Present the results
 static void ShowAnalysis(
     string title,
     Rectangle a,
@@ -81,14 +79,12 @@ static void ShowAnalysis(
 {
     var points = RectangleAnalyzer.GetIntersectionPoints(a, b);
 
-    // Sort the intersection points with LINQ so that the output is consistent and easier to read.
-    // A set 'IReadOnlySet<Point>' does not guarantee a particular enumeration order.
+    // A set has no guaranteed order. Sort for reproducible console output.
     var ordered = points
         .OrderBy(p => p.X)
         .ThenBy(p => p.Y)
         .Select(p => $"({p.X}, {p.Y})");
 
-    // Handle an empty collection
     string coordinates = points.Count == 0
         ? "None"
         : string.Join(", ", ordered);
@@ -105,6 +101,8 @@ static void ShowAnalysis(
 
 static void RunExamples()
 {
+    // Keep A fixed in all ten examples so only B changes between drawings.
+    // The README shows the same pairs with their boundary points marked.
     var a = MakeRectangle(0, 0, 8, 6);
 
     Console.WriteLine("Shared edges are represented by their endpoints.");

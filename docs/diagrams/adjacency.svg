@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="226" viewBox="0 0 840 226" role="img" aria-labelledby="title desc">
+  <title id="title">Three ways to share a side</title>
+  <desc id="desc">Proper covers both vertical sides from y = 0 to 6. SubLine covers only the full side of B from y = 2 to 5. Partial covers part of each horizontal side from x = 5 to 8.</desc>
+  <style>
+    .paper { fill: #f6f8fb }
+    .divider { stroke: #d6dfe9 }
+    text { font: 15px "Segoe UI", Helvetica, Arial, sans-serif; text-anchor: middle; fill: #26374d }
+    .heading, .letter { font-size: 18px; font-weight: 700 }
+    .a { fill: #2784df; fill-opacity: .14; stroke: #1461ac; stroke-width: 2.5 }
+    .b { fill: #ee991a; fill-opacity: .20; stroke: #b4510c; stroke-width: 2.5; stroke-dasharray: 7 3 }
+    .label-a { fill: #104e90 }
+    .label-b { fill: #873500 }
+    .shared { stroke: #7734aa; stroke-width: 5 }
+    circle { fill: #7734aa; stroke: #fff; stroke-width: 1.6 }
+    @media (prefers-color-scheme: dark) {
+      .paper { fill: #141e2b }
+      .divider { stroke: #364458 }
+      text { fill: #ecf2f9 }
+      .a { stroke: #78bdff; fill-opacity: .22 }
+      .b { stroke: #ffbb68; fill-opacity: .16 }
+      .label-a { fill: #9ed2ff }
+      .label-b { fill: #ffd59f }
+      .shared { stroke: #d3a3ff }
+      circle { fill: #d3a3ff; stroke: #141e2b }
+    }
+  </style>
+  <rect class="paper" width="840" height="226" rx="10"/>
+  <path class="divider" d="M280 16V210"/>
+  <path class="divider" d="M560 16V210"/>
+  <g transform="translate(0 0)">
+    <text class="heading" x="140" y="29">Proper</text>
+    <rect class="a" x="52" y="71" width="128" height="96"/>
+    <rect class="b" x="180" y="71" width="48" height="96"/>
+    <line class="shared" x1="180" y1="167" x2="180" y2="71"/>
+    <text class="letter label-a" x="116" y="125">A</text>
+    <text class="letter label-b" x="204" y="125">B</text>
+    <circle cx="180" cy="167" r="5"/>
+    <circle cx="180" cy="71" r="5"/>
+    <text class="caption" x="140" y="209">Both sides in full</text>
+  </g>
+  <g transform="translate(280 0)">
+    <text class="heading" x="140" y="29">SubLine</text>
+    <rect class="a" x="52" y="71" width="128" height="96"/>
+    <rect class="b" x="180" y="87" width="48" height="48"/>
+    <line class="shared" x1="180" y1="135" x2="180" y2="87"/>
+    <text class="letter label-a" x="116" y="125">A</text>
+    <text class="letter label-b" x="204" y="117">B</text>
+    <circle cx="180" cy="135" r="5"/>
+    <circle cx="180" cy="87" r="5"/>
+    <text class="caption" x="140" y="209">Only B’s side in full</text>
+  </g>
+  <g transform="translate(560 0)">
+    <text class="heading" x="140" y="29">Partial</text>
+    <rect class="a" x="52" y="95" width="128" height="96"/>
+    <rect class="b" x="132" y="47" width="96" height="48"/>
+    <line class="shared" x1="132" y1="95" x2="180" y2="95"/>
+    <text class="letter label-a" x="116" y="149">A</text>
+    <text class="letter label-b" x="180" y="77">B</text>
+    <circle cx="132" cy="95" r="5"/>
+    <circle cx="180" cy="95" r="5"/>
+    <text class="caption" x="140" y="209">Part of each side</text>
+  </g>
+</svg>

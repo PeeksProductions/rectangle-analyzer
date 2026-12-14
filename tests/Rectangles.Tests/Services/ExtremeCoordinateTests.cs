@@ -6,6 +6,12 @@ namespace Rectangles.Tests.Services;
 
 public class ExtremeCoordinateTests
 {
+    // These two rectangles share a full side at X = 0.
+    //
+    //     int.MaxValue  +---------*---------+
+    //                   |  Left   #  Right  |    # spans 4,294,967,295 units
+    //     int.MinValue  +---------*---------+
+    //                             0
     private static readonly Rectangle Left = new(
         new Point(int.MinValue, int.MinValue),
         new Point(0, int.MaxValue));

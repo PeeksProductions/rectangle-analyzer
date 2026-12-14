@@ -4,20 +4,18 @@ namespace Rectangles.Tests.Models;
 
 public class RectangleTests
 {
-    /*
-                  Y
-                  ↑
-       4    ┌─────┼──────────┐ (5,4)
-            │     │          │
-            │     │          │
-       0 ───┼─────┼──────────┼───→ X
-            │     │          │
-      -2    └─────┼──────────┘
-         (-3,-2)
-
-    Width  = 5 - (-3) = 8
-    Height = 4 - (-2) = 6
-    */
+    // The origin lies inside this rectangle. Its dimensions cross zero.
+    //
+    //                 Y
+    //                 |         (5, 4)
+    //          +------+----------+
+    //          |      |          |
+    //     -----+------+----------+---- X
+    //          |      |          |
+    //          +------+----------+
+    //      (-3, -2)   |
+    //
+    // Width = 5 - (-3) = 8. Height = 4 - (-2) = 6.
     [Fact]
     public void Constructor_WhenRectangleCrossesOrigin_CalculatesDimensions()
     {
@@ -67,10 +65,9 @@ public class RectangleTests
             () => new Rectangle(firstPoint, secondPoint));
     }
 
-    [Fact] // We ought to check for 'int' arithmetic before values are converted to Longs
+    [Fact]
     public void Constructor_WithExtremeCoordinates_AvoidsOverflow()
     {
-        // int Min = -2,147,483,648; int Max = 2,147,483,647;
         var firstPoint = new Point(int.MinValue, int.MinValue);
         var secondPoint = new Point(int.MaxValue, int.MaxValue);
 

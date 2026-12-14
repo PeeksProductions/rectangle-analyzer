@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="238" viewBox="0 0 840 238" role="img" aria-labelledby="title desc">
+  <title id="title">Boundary points in four console examples</title>
+  <desc id="desc">Separate rectangles give no intersections. A shared corner gives one. Two offset rectangles cross twice. A narrow rectangle passing through A crosses four times.</desc>
+  <style>
+    .paper { fill: #f6f8fb }
+    .divider { stroke: #d6dfe9 }
+    text { font: 15px "Segoe UI", Helvetica, Arial, sans-serif; text-anchor: middle; fill: #26374d }
+    .heading, .letter { font-size: 18px; font-weight: 700 }
+    .a { fill: #2784df; fill-opacity: .14; stroke: #1461ac; stroke-width: 2.5 }
+    .b { fill: #ee991a; fill-opacity: .20; stroke: #b4510c; stroke-width: 2.5; stroke-dasharray: 7 3 }
+    .label-a { fill: #104e90 }
+    .label-b { fill: #873500 }
+    .shared { stroke: #7734aa; stroke-width: 5 }
+    circle { fill: #7734aa; stroke: #fff; stroke-width: 1.6 }
+    @media (prefers-color-scheme: dark) {
+      .paper { fill: #141e2b }
+      .divider { stroke: #364458 }
+      text { fill: #ecf2f9 }
+      .a { stroke: #78bdff; fill-opacity: .22 }
+      .b { stroke: #ffbb68; fill-opacity: .16 }
+      .label-a { fill: #9ed2ff }
+      .label-b { fill: #ffd59f }
+      .shared { stroke: #d3a3ff }
+      circle { fill: #d3a3ff; stroke: #141e2b }
+    }
+  </style>
+  <rect class="paper" width="840" height="238" rx="10"/>
+  <path class="divider" d="M210 16V222"/>
+  <path class="divider" d="M420 16V222"/>
+  <path class="divider" d="M630 16V222"/>
+  <g transform="translate(0 0)">
+    <text class="heading" x="105" y="29">Separate</text>
+    <rect class="a" x="21" y="85" width="112" height="84"/>
+    <rect class="b" x="161" y="99" width="28" height="56"/>
+    <text class="letter label-a" x="77" y="133">A</text>
+    <text class="letter label-b" x="175" y="133">B</text>
+    <text class="caption" x="105" y="221">0 points</text>
+  </g>
+  <g transform="translate(210 0)">
+    <text class="heading" x="105" y="29">Corner contact</text>
+    <rect class="a" x="28" y="104" width="112" height="84"/>
+    <rect class="b" x="140" y="62" width="42" height="42"/>
+    <text class="letter label-a" x="84" y="152">A</text>
+    <text class="letter label-b" x="161" y="89">B</text>
+    <circle cx="140" cy="104" r="5"/>
+    <text class="caption" x="105" y="221">1 point</text>
+  </g>
+  <g transform="translate(420 0)">
+    <text class="heading" x="105" y="29">Two crossings</text>
+    <rect class="a" x="28" y="98" width="112" height="84"/>
+    <rect class="b" x="84" y="70" width="98" height="84"/>
+    <text class="letter label-a" x="56" y="146">A</text>
+    <text class="letter label-b" x="161" y="118">B</text>
+    <circle cx="84" cy="98" r="5"/>
+    <circle cx="140" cy="154" r="5"/>
+    <text class="caption" x="105" y="221">2 points</text>
+  </g>
+  <g transform="translate(630 0)">
+    <text class="heading" x="105" y="29">Four crossings</text>
+    <rect class="a" x="49" y="75" width="112" height="84"/>
+    <rect class="b" x="91" y="47" width="28" height="140"/>
+    <text class="letter label-a" x="70" y="123">A</text>
+    <text class="letter label-b" x="105" y="67">B</text>
+    <circle cx="91" cy="159" r="5"/>
+    <circle cx="91" cy="75" r="5"/>
+    <circle cx="119" cy="159" r="5"/>
+    <circle cx="119" cy="75" r="5"/>
+    <text class="caption" x="105" y="221">4 points</text>
+  </g>
+</svg>

@@ -1,21 +1,28 @@
 # Rectangle analyzer
 
-A C# library and console application for two axis-aligned rectangles. The analyzer
-reports where their boundaries meet, whether either rectangle contains the other,
-and how much of a side they share.
+This C# library and console app compares two axis-aligned rectangles. It reports
+where their boundaries meet, whether one contains the other, and how much of a
+side they share.
 
 ## Quick start
 
-Use the **.NET 11 SDK**. From the repository root, run the ten built-in examples
-with one command in PowerShell or a Linux shell.
+With the **.NET 11 SDK** installed, run all ten examples from the repository root
+in PowerShell or a Linux shell.
 
 ```sh
 dotnet run --project src/Rectangles.Console
 ```
 
-The examples cover two and four crossings, strict containment, two shared edges,
-all three types of adjacency, corner contact, separate rectangles, and identical
-rectangles.
+### Same points, different relationships
+
+Keep **A** fixed from `(0, 0)` to `(8, 6)`. Move **B** across A's right side.
+All three pairs below return the same two points, `(8, 2)` and `(8, 5)`.
+
+![B crosses A from (6, 2) to (11, 5), lies inside A from (6, 2) to (8, 5), or sits outside A from (8, 2) to (11, 5).](docs/diagrams/same-points.svg)
+
+The solid outline is A and the dashed outline is B. **Dots** mark the reported
+points. A **thick line** marks a shared segment. Only the middle pair shows
+containment. Only the last pair shows adjacency.
 
 ## Analyze your own rectangles
 
@@ -37,8 +44,8 @@ Custom rectangles
   Adjacency        SubLine
 ```
 
-Here B's entire left side lies along part of A's right side. The two reported
-points are the endpoints of that shared segment.
+This reproduces the rightmost drawing. B's entire left side lies along part of
+A's right side, so the console reports `SubLine`.
 
 ### Input and errors
 
@@ -55,49 +62,50 @@ It writes invalid input errors to standard error and exits with `1`.
 
 ## Reading the results
 
-**The same two points can describe three different relationships.** Keep A fixed
-at `(0, 0)` to `(8, 6)`. Each row below produces `(8, 2)` and `(8, 5)`.
+### Boundary intersections
 
-| B's opposite corners | What happens at A's right side | A contains B | Adjacency |
-|---|---|---|---|
-| `(6, 2)` to `(11, 5)` | B crosses the side twice | False | `None` |
-| `(6, 2)` to `(8, 5)` | B touches the side from inside A | True | `None` |
-| `(8, 2)` to `(11, 5)` | B touches the side from outside A | False | `SubLine` |
+Count the dots where the two outlines meet. In the last example, B passes all
+the way through A. Their edges cross four times even though neither rectangle
+has a corner inside the other.
+
+![Separate rectangles have zero boundary points. Corner contact gives one, offset rectangles give two, and a cross gives four.](docs/diagrams/intersections.svg)
+
+`GetIntersectionPoints(a, b)` checks A's vertical edges against B's horizontal
+edges, then swaps their roles. A point must lie on both finite edges.
+A `HashSet<Point>` counts a shared corner once, even if both passes find it.
+The console sorts the points by X, then Y.
 
 ### Containment
 
-`Contains(outer, inner)` checks whether both coordinate ranges of the inner
-rectangle fit within the outer rectangle's ranges. Boundaries count, so identical
-rectangles contain each other. The console checks both directions because reversing
-the arguments can change the answer.
+`Contains(outer, inner)` checks whether the inner rectangle fits within the
+outer rectangle on **both axes**. Touching a boundary is allowed. A contains B
+in all three examples below. Only the identical pair also gives `B contains A`.
 
-### Boundary intersections
+![B fits entirely inside A, shares A's bottom and left edges, or coincides with A. The three cases report zero, three, and four boundary points.](docs/diagrams/containment.svg)
 
-`GetIntersectionPoints(a, b)` checks A's vertical edges against B's horizontal
-edges, then reverses their roles. A candidate point must lie on both finite edges.
-A `HashSet<Point>` removes duplicates.
-
-- A single corner contact contributes one point. Strict containment and separated
-  rectangles both yield an empty set.
-- A shared segment contributes its two endpoints. Two shared sides that meet at a
-  corner contribute three distinct points. Identical rectangles yield four corners.
-- The library returns an unordered set. The console sorts by X, then Y.
+Why three dots in the middle? Each shared segment contributes its two endpoints.
+The bottom-left corner belongs to both segments, so it appears only once.
 
 ### Adjacency
 
-`GetAdjacency(a, b)` checks opposing sides. When vertical sides align, it compares
-their Y ranges. When horizontal sides align, it compares their X ranges. The
-overlap starts at the larger lower bound and ends at the smaller upper bound.
+`GetAdjacency(a, b)` looks for a shared segment of positive length on opposing
+sides. Follow the thick line to see how much of each side it covers.
 
-| Result | Shared segment |
+![Proper covers two full sides. SubLine covers one full side. Partial covers only part of each side.](docs/diagrams/adjacency.svg)
+
+| Result | Shared segment in the examples |
 |---|---|
-| `Proper` | Covers both complete sides |
-| `SubLine` | Covers exactly one complete side |
-| `Partial` | Covers part of each side |
-| `None` | No positive-length segment between opposing sides |
+| `Proper` | Both vertical sides run from Y = 0 to 6. |
+| `SubLine` | B's full left side runs from Y = 2 to 5 along A's longer side. |
+| `Partial` | A's top and B's bottom overlap from X = 5 to 8. Both extend past the overlap. |
+| `None` | A gap, a single corner, containment, or overlapping interiors. |
 
-Corner contact, containment, and overlapping interiors all yield `None`.
-Swapping A and B preserves the adjacency classification and intersection points.
+For vertical sides, compare the Y ranges. For horizontal sides, compare the X
+ranges. The overlap starts at the larger lower bound and ends at the smaller
+upper bound. If the start equals the end, the rectangles share just one point.
+
+Swapping A and B preserves the adjacency classification and the intersection
+points. The console checks containment in both directions because it can change.
 
 ## Build and test
 

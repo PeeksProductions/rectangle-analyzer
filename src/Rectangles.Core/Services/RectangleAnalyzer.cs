@@ -23,6 +23,13 @@ public static class RectangleAnalyzer
         ArgumentNullException.ThrowIfNull(outerRectangle);
         ArgumentNullException.ThrowIfNull(innerRectangle);
 
+        // Check each axis separately. Equality at either end is allowed.
+        //
+        //     outer   [----------------]     [----------------]
+        //     inner       [------------]          [--------------]
+        //                    fits                    extends past
+        //
+        // Both the X and Y intervals must fit.
         bool fitsHorizontally =
             innerRectangle.Left >= outerRectangle.Left &&
             innerRectangle.Right <= outerRectangle.Right;
@@ -59,6 +66,18 @@ public static class RectangleAnalyzer
 
         var points = new HashSet<Point>();
 
+        // A = (0, 0) to (8, 6). B = (4, 2) to (11, 8).
+        //
+        //             +-------------+
+        //             |      B      |
+        //     +-------*-------+     |    (4, 6)  B vertical, A horizontal
+        //     |       |       |     |
+        //     |       +-------*-----+    (8, 2)  A vertical, B horizontal
+        //     |   A           |
+        //     +---------------+
+        //
+        // The first pass finds (8, 2). Swapping roles finds (4, 6).
+        // A shared segment also ends where a perpendicular edge meets it.
         AddCrossings(firstRectangle, secondRectangle, points);
         AddCrossings(secondRectangle, firstRectangle, points);
 
@@ -70,27 +89,16 @@ public static class RectangleAnalyzer
         Rectangle horizontalRectangle,
         HashSet<Point> points)
     {
-        // Extract the vertical edges
+        // Two X values and two Y values give four candidates per pass,
+        // regardless of the rectangles' dimensions.
         int[] xs = [verticalRectangle.Left, verticalRectangle.Right];
-        
-        // Extract the horizontal edges
         int[] ys = [horizontalRectangle.Bottom, horizontalRectangle.Top];
 
-        // Generate the candidate coordinates.
         foreach (int x in xs)
         {
-            /* 
-             * This may appear to be quadratic [ O(n²) ] complexity at a glance
-             * but in practice, it is constant [ O(1) ]
-             * 
-             * Each rectangle always has:
-             *   two vertical edges and two horizontal edges.
-             * Each pass evaluates exactly four candidate points.
-             *
-             * 
-             */
             foreach (int y in ys)
             {
+                // Keep only points that lie on both finite edges.
                 if (x >= horizontalRectangle.Left &&
                     x <= horizontalRectangle.Right &&
                     y >= verticalRectangle.Bottom &&
@@ -127,7 +135,15 @@ public static class RectangleAnalyzer
         ArgumentNullException.ThrowIfNull(firstRectangle);
         ArgumentNullException.ThrowIfNull(secondRectangle);
 
-        // Matching vertical sides share a Y interval
+        // Check opposing sides, then measure overlap along the shared line.
+        // The # marks show the part shared by A and B.
+        //
+        //     Vertical (compare Y)       Horizontal (compare X)
+        //        +-------+                     +-------+
+        //        |       #----+                |   B   |
+        //        |   A   # B  |           +----####----+
+        //        |       #----+           |   A   |
+        //        +-------+                +-------+
         if (firstRectangle.Right == secondRectangle.Left ||
             firstRectangle.Left == secondRectangle.Right)
         {
@@ -138,7 +154,6 @@ public static class RectangleAnalyzer
                 secondRectangle.Top);
         }
 
-        // Matching horizontal sides share an X interval
         if (firstRectangle.Top == secondRectangle.Bottom ||
             firstRectangle.Bottom == secondRectangle.Top)
         {
@@ -149,7 +164,6 @@ public static class RectangleAnalyzer
                 secondRectangle.Right);
         }
 
-        // No opposing sides coincide
         return AdjacencyType.None;
     }
 
@@ -159,36 +173,23 @@ public static class RectangleAnalyzer
         int bStart,
         int bEnd)
     {
-        // Determine the overlap
+        // A corner gives start == end. A gap gives start > end.
         int start = Math.Max(aStart, bStart);
         int end = Math.Min(aEnd, bEnd);
 
-        // Eliminate invalid adjacency. 
         if (start >= end)
             return AdjacencyType.None;
 
-        /* Determine whether complete sides are covered. Eg.,
-         *      A       = [0, 6]
-         *      B       = [2, 5]
-         *      Overlap = [2, 5]
-         */
+        // Compare the overlap with each complete side.
+        //
+        //              Proper          SubLine         Partial
+        //     A       [--------]      [--------]      [--------]
+        //     B       [--------]         [---]            [--------]
+        //     shared  [--------]         [---]            [----]
+        //
+        // In the middle example, swapping A and B still gives SubLine.
         bool coversA = start == aStart && end == aEnd;
         bool coversB = start == bStart && end == bEnd;
-
-        /* Cont. Prev. Example.
-         *      coversA = false;
-         *      coversB = true;
-         */
-
-         /*
-         *  | coversA | coversB | Classification |
-
-            | True    | True    | Proper  |
-            | True    | False   | SubLine |
-            | False   | True    | SubLine |
-            | False   | False   | Partial |
-         *
-         */
 
         if (coversA && coversB)
             return AdjacencyType.Proper;

@@ -5,6 +5,14 @@ namespace Rectangles.Tests.Services;
 
 public class ContainmentTests
 {
+    //   (-4, 5) +-------------------+ (6, 5)
+    //           |       outer       |
+    //           |     +-------+     |
+    //           |     | inner |     |
+    //           |     +-------+     |
+    //  (-4, -2) +-------------------+ (6, -2)
+    //
+    // Reversing the arguments changes which rectangle must fit.
     [Fact]
     public void Contains_WhenOneRectangleIsInsideTheOther_IsDirectional()
     {

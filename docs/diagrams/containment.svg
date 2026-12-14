@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="214" viewBox="0 0 840 214" role="img" aria-labelledby="title desc">
+  <title id="title">Containment with and without shared boundaries</title>
+  <desc id="desc">A contains B in every example. Strict containment has no shared boundary. Two shared edges meet at a common corner, giving three unique endpoints. Identical rectangles give four corners and contain each other.</desc>
+  <style>
+    .paper { fill: #f6f8fb }
+    .divider { stroke: #d6dfe9 }
+    text { font: 15px "Segoe UI", Helvetica, Arial, sans-serif; text-anchor: middle; fill: #26374d }
+    .heading, .letter { font-size: 18px; font-weight: 700 }
+    .a { fill: #2784df; fill-opacity: .14; stroke: #1461ac; stroke-width: 2.5 }
+    .b { fill: #ee991a; fill-opacity: .20; stroke: #b4510c; stroke-width: 2.5; stroke-dasharray: 7 3 }
+    .label-a { fill: #104e90 }
+    .label-b { fill: #873500 }
+    .shared { stroke: #7734aa; stroke-width: 5 }
+    circle { fill: #7734aa; stroke: #fff; stroke-width: 1.6 }
+    @media (prefers-color-scheme: dark) {
+      .paper { fill: #141e2b }
+      .divider { stroke: #364458 }
+      text { fill: #ecf2f9 }
+      .a { stroke: #78bdff; fill-opacity: .22 }
+      .b { stroke: #ffbb68; fill-opacity: .16 }
+      .label-a { fill: #9ed2ff }
+      .label-b { fill: #ffd59f }
+      .shared { stroke: #d3a3ff }
+      circle { fill: #d3a3ff; stroke: #141e2b }
+    }
+  </style>
+  <rect class="paper" width="840" height="214" rx="10"/>
+  <path class="divider" d="M280 16V198"/>
+  <path class="divider" d="M560 16V198"/>
+  <g transform="translate(0 0)">
+    <text class="heading" x="140" y="29">Strictly inside</text>
+    <rect class="a" x="60" y="47" width="160" height="120"/>
+    <rect class="b" x="100" y="67" width="80" height="80"/>
+    <text class="letter label-a" x="80" y="113">A</text>
+    <text class="letter label-b" x="140" y="113">B</text>
+    <text class="caption" x="140" y="197">0 boundary points</text>
+  </g>
+  <g transform="translate(280 0)">
+    <text class="heading" x="140" y="29">Two shared edges</text>
+    <rect class="a" x="60" y="47" width="160" height="120"/>
+    <rect class="b" x="60" y="107" width="80" height="60"/>
+    <line class="shared" x1="60" y1="107" x2="60" y2="167"/>
+    <line class="shared" x1="60" y1="167" x2="140" y2="167"/>
+    <text class="letter label-a" x="180" y="93">A</text>
+    <text class="letter label-b" x="100" y="143">B</text>
+    <circle cx="60" cy="107" r="5"/>
+    <circle cx="60" cy="167" r="5"/>
+    <circle cx="140" cy="167" r="5"/>
+    <text class="caption" x="140" y="197">3 boundary points</text>
+  </g>
+  <g transform="translate(560 0)">
+    <text class="heading" x="140" y="29">Identical</text>
+    <rect class="a" x="60" y="47" width="160" height="120"/>
+    <rect class="b" x="60" y="47" width="160" height="120"/>
+    <line class="shared" x1="60" y1="167" x2="220" y2="167"/>
+    <line class="shared" x1="220" y1="167" x2="220" y2="47"/>
+    <line class="shared" x1="220" y1="47" x2="60" y2="47"/>
+    <line class="shared" x1="60" y1="47" x2="60" y2="167"/>
+    <text class="letter" x="140" y="113">A = B</text>
+    <circle cx="60" cy="167" r="5"/>
+    <circle cx="220" cy="167" r="5"/>
+    <circle cx="220" cy="47" r="5"/>
+    <circle cx="60" cy="47" r="5"/>
+    <text class="caption" x="140" y="197">4 boundary points</text>
+  </g>
+</svg>
