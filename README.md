@@ -118,6 +118,17 @@ The report is named `coverage.cobertura.xml` under
 dotnet test tests/Rectangles.Tests --collect "XPlat Code Coverage"
 ```
 
+## Linux verification
+
+The [Linux CI workflow](.github/workflows/linux-ci.yml) runs on Ubuntu 24.04
+with the .NET 11 SDK for pushes and pull requests. You can also start it manually
+from the repository's **Actions** tab.
+
+After building in Release mode and running the unit tests, the workflow checks
+that all ten examples produce results, the custom input above returns the two
+expected endpoints and `SubLine`, and a zero-width rectangle exits with code `1`
+and a validation message.
+
 ## Implementation and dependencies
 
 - [Rectangles.Core](src/Rectangles.Core) defines the immutable [Point](src/Rectangles.Core/Models/Point.cs)
