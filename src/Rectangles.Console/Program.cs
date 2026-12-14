@@ -1,10 +1,7 @@
 ﻿using Rectangles.Core.Models;
 using Rectangles.Core.Services;
 
-var a = MakeRectangle(0, 0, 8, 6);
-var b = MakeRectangle(4, 2, 11, 8);
-
-ShowAnalysis("Two crossings", a, b);
+RunExamples();
 
 // convenience function for constructing rectangles from console inputs only.
 // Not used in the unit tests.
@@ -43,4 +40,42 @@ static void ShowAnalysis(
     Console.WriteLine($"  Boundary points  {coordinates}");
     Console.WriteLine($"  Adjacency        {RectangleAnalyzer.GetAdjacency(a, b)}");
     Console.WriteLine();
+}
+
+static void RunExamples()
+{
+    var a = MakeRectangle(0, 0, 8, 6);
+
+    Console.WriteLine("Shared edges are represented by their endpoints.");
+    Console.WriteLine();
+
+    ShowAnalysis("Two crossings",
+        a, MakeRectangle(4, 2, 11, 8));
+
+    ShowAnalysis("Four crossings",
+        a, MakeRectangle(3, -2, 5, 8));
+
+    ShowAnalysis("Strict containment",
+        a, MakeRectangle(2, 1, 6, 5));
+
+    ShowAnalysis("Two shared edges",
+        a, MakeRectangle(0, 0, 4, 3));
+
+    ShowAnalysis("Proper adjacency",
+        a, MakeRectangle(8, 0, 11, 6));
+
+    ShowAnalysis("Sub-line adjacency",
+        a, MakeRectangle(8, 2, 11, 5));
+
+    ShowAnalysis("Partial adjacency",
+        a, MakeRectangle(5, 6, 11, 9));
+
+    ShowAnalysis("Corner contact",
+        a, MakeRectangle(8, 6, 11, 9));
+
+    ShowAnalysis("Separate rectangles",
+        a, MakeRectangle(10, 1, 12, 5));
+
+    ShowAnalysis("Identical rectangles",
+        a, MakeRectangle(0, 0, 8, 6));
 }
