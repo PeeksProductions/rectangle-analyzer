@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using Rectangles.Core.Models;
 
@@ -7,48 +8,40 @@ using Rectangles.Core.Models;
 /// </summary>
 internal static class RectangleDrawing
 {
-    // These are the largest grid indices. The first row and column are zero.
-    private const int MaxColumns = 52;
-    private const int MaxRows = 12;
+    private const int MaxColumnIndex = 52;
+    private const int MaxRowIndex = 12;
 
     public static void Write(Rectangle a, Rectangle b, IReadOnlySet<Point> points)
     {
-        var drawing = Render(a, b, points);
+        string drawing = Render(a, b, points);
         bool unicode = Console.OutputEncoding.CodePage == Encoding.UTF8.CodePage;
-        if (Console.IsOutputRedirected || Environment.GetEnvironmentVariable("NO_COLOR") != null ||
-            Environment.GetEnvironmentVariable("TERM") == "dumb")
-        {
-            Console.WriteLine(unicode ? drawing : new string(drawing.Select(Ascii).ToArray()));
-            return;
-        }
+        bool useColor = !Console.IsOutputRedirected &&
+                        Environment.GetEnvironmentVariable("NO_COLOR") is null &&
+                        Environment.GetEnvironmentVariable("TERM") != "dumb";
 
-        // Some terminals report a negative value for the default color.
-        // Resetting restores that default without assigning an invalid color.
+        if (useColor)
+            WriteColored(drawing, unicode);
+        else
+            Console.WriteLine(unicode ? drawing : new string(drawing.Select(ToAscii).ToArray()));
+    }
+
+    private static void WriteColored(string drawing, bool unicode)
+    {
         var original = Console.ForegroundColor;
-        void SetColor(ConsoleColor color)
-        {
-            if ((int)color < 0) Console.ResetColor();
-            else Console.ForegroundColor = color;
-        }
+        var current = original;
 
         try
         {
-            var current = original;
-            foreach (char c in drawing)
+            foreach (char character in drawing)
             {
-                var color = c switch
-                {
-                    'A' or '─' or '│' or '┌' or '┐' or '└' or '┘' => ConsoleColor.Cyan,
-                    'B' or '┄' or '┆' or '┏' or '┓' or '┗' or '┛' => ConsoleColor.Yellow,
-                    '●' or '═' or '║' => ConsoleColor.Magenta,
-                    _ => original
-                };
+                // Choose the color first. In ASCII both rectangles use '+' for corners.
+                var color = GetCharacterColor(character, original);
                 if (color != current)
                 {
                     SetColor(color);
                     current = color;
                 }
-                Console.Write(unicode ? c : Ascii(c));
+                Console.Write(unicode ? character : ToAscii(character));
             }
         }
         finally
@@ -58,7 +51,25 @@ internal static class RectangleDrawing
         Console.WriteLine();
     }
 
-    private static char Ascii(char c) => c switch
+    private static void SetColor(ConsoleColor color)
+    {
+        // Some terminals report a negative value for the default color.
+        if ((int)color < 0)
+            Console.ResetColor();
+        else
+            Console.ForegroundColor = color;
+    }
+
+    private static ConsoleColor GetCharacterColor(char character, ConsoleColor defaultColor) =>
+        character switch
+        {
+            'A' or '─' or '│' or '┌' or '┐' or '└' or '┘' => ConsoleColor.Cyan,
+            'B' or '┄' or '┆' or '┏' or '┓' or '┗' or '┛' => ConsoleColor.Yellow,
+            '●' or '═' or '║' => ConsoleColor.Magenta,
+            _ => defaultColor
+        };
+
+    private static char ToAscii(char character) => character switch
     {
         '┌' or '┐' or '└' or '┘' or '┏' or '┓' or '┗' or '┛' => '+',
         '─' => '-',
@@ -67,84 +78,47 @@ internal static class RectangleDrawing
         '┆' => ':',
         '═' or '║' => '#',
         '●' => '*',
-        _ => c
+        _ => character
     };
 
     private static string Render(Rectangle a, Rectangle b, IReadOnlySet<Point> points)
     {
-        int[] xs = [a.Left, a.Right, b.Left, b.Right];
-        int[] ys = [a.Bottom, a.Top, b.Bottom, b.Top];
-        // Cast before subtracting. Two valid int coordinates can be
-        // 4,294,967,295 units apart, even if both rectangles are tiny.
-        long width = (long)xs.Max() - xs.Min();
-        long height = (long)ys.Max() - ys.Min();
+        int[] xCoordinates = [a.Left, a.Right, b.Left, b.Right];
+        int[] yCoordinates = [a.Bottom, a.Top, b.Bottom, b.Top];
+        double scale = CalculateScale(xCoordinates, yCoordinates);
+        int maxXLabelWidth = xCoordinates.Max(value => FormatTick(value).Length);
 
-        // A typical cell is twice as tall as it is wide. Allow two columns
-        // per row and use the tighter of the horizontal and vertical limits.
-        double scale = Math.Min(MaxColumns / (2.0 * width), MaxRows / (double)height);
-
-        int xDigits = xs.Max(x => x.ToString().Length);
-        int yDigits = ys.Max(y => y.ToString().Length);
         // Leave room for "A=B" between the sides and for one interior row.
         // Long X labels may require more space to keep adjacent ticks legible.
-        var columns = MapAxis(xs, scale * 2, MaxColumns, Math.Max(4, xDigits + 1));
-        var rows = MapAxis(ys, scale, MaxRows, 2);
+        var columns = MapAxis(xCoordinates, scale * 2, MaxColumnIndex, Math.Max(4, maxXLabelWidth + 1));
+        var rows = MapAxis(yCoordinates, scale, MaxRowIndex, minimumSpacing: 2);
+        var grid = CreateGrid(columns.Values.Max(), rows.Values.Max());
 
-        // Keep Y increasing upward until the rows are printed, top first.
-        int right = columns.Values.Max();
-        int top = rows.Values.Max();
-        var grid = new char[top + 1][];
-        for (int y = 0; y <= top; y++)
-            grid[y] = new string(' ', right + 1).ToCharArray();
-
-        Rectangle Project(Rectangle r) => new(
-            new Point(columns[r.Left], rows[r.Bottom]),
-            new Point(columns[r.Right], rows[r.Top]));
-
-        var first = Project(a);
-        var second = Project(b);
+        var first = ProjectRectangle(a, columns, rows);
+        var second = ProjectRectangle(b, columns, rows);
         Outline(grid, first, dashed: false);
         Outline(grid, second, dashed: true);
+        DrawIntersectionPoints(grid, points, columns, rows);
+        LabelRectangles(grid, first, second);
 
-        // Every intersection combines an X edge and a Y edge from the input.
-        // Reuse their mapped positions so dots stay on the outlines.
-        foreach (var p in points)
-            grid[rows[p.Y]][columns[p.X]] = '●';
-
-        if (a.Left == b.Left && a.Right == b.Right && a.Bottom == b.Bottom && a.Top == b.Top)
-        {
-            "A=B".CopyTo(0, grid[top / 2], right / 2 - 1, 3);
-        }
-        else
-        {
-            Label(grid, first, second, 'A');
-            Label(grid, second, first, 'B');
-        }
-
-        var output = new StringBuilder();
-        output.AppendLine("  A ───   B ┄┄┄   ═ shared edge   ● boundary point");
-        output.AppendLine();
-
-        var yLabels = rows.ToDictionary(pair => pair.Value, pair => pair.Key.ToString());
-        int margin = Math.Max(yDigits + 4, xDigits / 2 + 2);
-        for (int y = top; y >= 0; y--)
-        {
-            string tick = yLabels.GetValueOrDefault(y, "");
-            output.Append(tick.PadLeft(margin - 2)).Append("  ");
-            output.AppendLine(new string(grid[y]).TrimEnd());
-        }
-
-        // Center each coordinate below the column that represents it.
-        var ticks = new string(' ', margin + right + xDigits + 1).ToCharArray();
-        foreach (var (value, column) in columns)
-        {
-            string tick = value.ToString();
-            tick.CopyTo(0, ticks, margin + column - tick.Length / 2, tick.Length);
-        }
-        return output.Append(new string(ticks).TrimEnd()).ToString();
+        return FormatGrid(grid, columns, rows, maxXLabelWidth);
     }
 
-    private static Dictionary<int, int> MapAxis(int[] values, double scale, int limit, int gap)
+    private static double CalculateScale(int[] xCoordinates, int[] yCoordinates)
+    {
+        // Cast before subtracting. Even two tiny rectangles can be
+        // 4,294,967,295 units apart from the leftmost to the rightmost edge.
+        long width = (long)xCoordinates.Max() - xCoordinates.Min();
+        long height = (long)yCoordinates.Max() - yCoordinates.Min();
+
+        // A terminal cell is roughly twice as tall as it is wide. One unit
+        // therefore uses twice as many columns as rows. The smaller scale
+        // fits both rectangles, with extra spacing for close edges in MapAxis.
+        return Math.Min(MaxColumnIndex / (2.0 * width), MaxRowIndex / (double)height);
+    }
+
+    private static Dictionary<int, int> MapAxis(
+        int[] coordinates, double scale, int maxIndex, int minimumSpacing)
     {
         // Both rectangles use the same mapping. Equal edges stay together,
         // and distinct edges stay apart even when rounding would merge them.
@@ -153,56 +127,141 @@ internal static class RectangleDrawing
         //   X value      int.MinValue     0     1     int.MaxValue
         //   Rounded           0          26    26          52
         //   Displayed         0          26    38          52
-        int[] edges = values.Distinct().Order().ToArray();
+        int[] edges = coordinates.Distinct().Order().ToArray();
         var positions = new Dictionary<int, int> { [edges[0]] = 0 };
         for (int i = 1; i < edges.Length; i++)
         {
-            int ideal = (int)Math.Round(((long)edges[i] - edges[0]) * scale);
-            // Reserve a gap for every edge still to come. Otherwise an early
-            // tick near the right or top border could crowd out the last one.
+            int scaledPosition = (int)Math.Round(((long)edges[i] - edges[0]) * scale);
+
+            // Reserve a gap for every edge still to come so an early tick
+            // near the right or top border cannot crowd out the last one.
             int remaining = edges.Length - 1 - i;
-            int minimum = positions[edges[i - 1]] + gap;
-            positions[edges[i]] = Math.Clamp(ideal, minimum, limit - remaining * gap);
+            int minimum = positions[edges[i - 1]] + minimumSpacing;
+            int maximum = maxIndex - remaining * minimumSpacing;
+            positions[edges[i]] = Math.Clamp(scaledPosition, minimum, maximum);
         }
         return positions;
     }
 
-    private static void Outline(char[][] grid, Rectangle r, bool dashed)
+    private static char[][] CreateGrid(int right, int top)
     {
-        // Double lines mark shared boundaries, including containment.
-        // Render replaces isolated crossings and segment ends with dots.
-        foreach (int y in new[] { r.Bottom, r.Top })
-        {
-            for (int x = r.Left + 1; x < r.Right; x++)
-                grid[y][x] = grid[y][x] == ' ' ? (dashed ? '┄' : '─') : '═';
-        }
-        foreach (int x in new[] { r.Left, r.Right })
-        {
-            for (int y = r.Bottom + 1; y < r.Top; y++)
-                grid[y][x] = grid[y][x] == ' ' ? (dashed ? '┆' : '│') : '║';
-        }
-
-        grid[r.Top][r.Left] = dashed ? '┏' : '┌';
-        grid[r.Top][r.Right] = dashed ? '┓' : '┐';
-        grid[r.Bottom][r.Left] = dashed ? '┗' : '└';
-        grid[r.Bottom][r.Right] = dashed ? '┛' : '┘';
+        // Both endpoints need a cell, including the origin at (0, 0).
+        var grid = new char[top + 1][];
+        for (int y = 0; y <= top; y++)
+            grid[y] = new string(' ', right + 1).ToCharArray();
+        return grid;
     }
 
-    private static void Label(char[][] grid, Rectangle r, Rectangle other, char name)
-    {
-        int x = (r.Left + r.Right) / 2;
-        int y = (r.Bottom + r.Top) / 2;
+    // Project the original corners onto the grid shared by both rectangles.
+    // For the README example, the origin is (0, 0) and the scale is 2 rows per unit.
+    //
+    //     Coordinate     Grid (column, row)
+    //       (0, 0)           (0, 0)
+    //       (8, 6)          (32, 12)
+    private static Rectangle ProjectRectangle(
+        Rectangle rectangle, Dictionary<int, int> columns, Dictionary<int, int> rows) =>
+        new(new Point(columns[rectangle.Left], rows[rectangle.Bottom]),
+            new Point(columns[rectangle.Right], rows[rectangle.Top]));
 
-        // If the center falls in the other rectangle, use an exposed strip.
-        // For a fully contained rectangle the center is already clear.
+    private static void Outline(char[][] grid, Rectangle rectangle, bool dashed)
+    {
+        // Double lines mark shared boundaries, including containment.
+        // DrawIntersectionPoints replaces crossings and segment ends with dots.
+        char horizontal = dashed ? '┄' : '─';
+        char vertical = dashed ? '┆' : '│';
+        foreach (int y in new[] { rectangle.Bottom, rectangle.Top })
+        {
+            for (int x = rectangle.Left + 1; x < rectangle.Right; x++)
+                grid[y][x] = grid[y][x] == ' ' ? horizontal : '═';
+        }
+        foreach (int x in new[] { rectangle.Left, rectangle.Right })
+        {
+            for (int y = rectangle.Bottom + 1; y < rectangle.Top; y++)
+                grid[y][x] = grid[y][x] == ' ' ? vertical : '║';
+        }
+
+        grid[rectangle.Top][rectangle.Left] = dashed ? '┏' : '┌';
+        grid[rectangle.Top][rectangle.Right] = dashed ? '┓' : '┐';
+        grid[rectangle.Bottom][rectangle.Left] = dashed ? '┗' : '└';
+        grid[rectangle.Bottom][rectangle.Right] = dashed ? '┛' : '┘';
+    }
+
+    private static void DrawIntersectionPoints(
+        char[][] grid, IReadOnlySet<Point> points, Dictionary<int, int> columns, Dictionary<int, int> rows)
+    {
+        // Each intersection combines the X of a vertical edge with the Y
+        // of a horizontal edge. Reusing the maps keeps dots on the outlines.
+        foreach (var point in points)
+            grid[rows[point.Y]][columns[point.X]] = '●';
+    }
+
+    private static void LabelRectangles(char[][] grid, Rectangle first, Rectangle second)
+    {
+        if (first.Left == second.Left && first.Right == second.Right &&
+            first.Bottom == second.Bottom && first.Top == second.Top)
+        {
+            int centerX = (first.Left + first.Right) / 2;
+            int centerY = (first.Bottom + first.Top) / 2;
+            "A=B".CopyTo(0, grid[centerY], centerX - 1, 3);
+            return;
+        }
+
+        Label(grid, first, second, 'A');
+        Label(grid, second, first, 'B');
+    }
+
+    private static void Label(char[][] grid, Rectangle rectangle, Rectangle other, char name)
+    {
+        int x = (rectangle.Left + rectangle.Right) / 2;
+        int y = (rectangle.Bottom + rectangle.Top) / 2;
+
+        // If the other rectangle covers the center, use an exposed strip.
+        // A fully contained rectangle keeps its label in the center.
+        //
+        //     Both centered         Outer label moved
+        //     +-------------+       +-------------+
+        //     |     +-----+ |       |     +-----+ |
+        //     |     |A B  | |       |  A  |  B  | |
+        //     |     +-----+ |       |     +-----+ |
+        //     +-------------+       +-------------+
         if (x >= other.Left && x <= other.Right && y >= other.Bottom && y <= other.Top)
         {
-            if (r.Left < other.Left) x = (r.Left + other.Left) / 2;
-            else if (r.Right > other.Right) x = (r.Right + other.Right) / 2;
-            else if (r.Bottom < other.Bottom) y = (r.Bottom + other.Bottom) / 2;
-            else if (r.Top > other.Top) y = (r.Top + other.Top) / 2;
+            if (rectangle.Left < other.Left) x = (rectangle.Left + other.Left) / 2;
+            else if (rectangle.Right > other.Right) x = (rectangle.Right + other.Right) / 2;
+            else if (rectangle.Bottom < other.Bottom) y = (rectangle.Bottom + other.Bottom) / 2;
+            else if (rectangle.Top > other.Top) y = (rectangle.Top + other.Top) / 2;
         }
 
         grid[y][x] = name;
+    }
+
+    private static string FormatTick(int value) => value.ToString(CultureInfo.InvariantCulture);
+
+    private static string FormatGrid(
+        char[][] grid, Dictionary<int, int> columns, Dictionary<int, int> rows, int maxXLabelWidth)
+    {
+        var yLabels = rows.ToDictionary(pair => pair.Value, pair => FormatTick(pair.Key));
+        int maxYLabelWidth = yLabels.Values.Max(label => label.Length);
+        int margin = Math.Max(maxYLabelWidth + 4, maxXLabelWidth / 2 + 2);
+        var output = new StringBuilder();
+        output.AppendLine("  A ───   B ┄┄┄   ═ shared edge   ● boundary point");
+        output.AppendLine();
+
+        // Y increases upward in the model. Print the highest row first.
+        for (int y = grid.Length - 1; y >= 0; y--)
+        {
+            string tick = yLabels.GetValueOrDefault(y, "");
+            output.Append(tick.PadLeft(margin - 2)).Append("  ");
+            output.AppendLine(new string(grid[y]).TrimEnd());
+        }
+
+        // Center each X coordinate below the column that represents it.
+        var ticks = new string(' ', margin + grid[0].Length + maxXLabelWidth).ToCharArray();
+        foreach (var (value, column) in columns)
+        {
+            string tick = FormatTick(value);
+            tick.CopyTo(0, ticks, margin + column - tick.Length / 2, tick.Length);
+        }
+        return output.Append(new string(ticks).TrimEnd()).ToString();
     }
 }

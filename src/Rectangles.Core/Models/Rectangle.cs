@@ -19,8 +19,8 @@ public sealed class Rectangle
 
     // Cast before subtracting. The distance from int.MinValue to
     // int.MaxValue is 4,294,967,295, which exceeds int.MaxValue.
-    public long Width => (long) Right - Left;
-    public long Height => (long) Top - Bottom;
+    public long Width => (long)Right - Left;
+    public long Height => (long)Top - Bottom;
 
     /// <summary>
     /// Creates an axis-aligned rectangle from two opposite corners in either order.

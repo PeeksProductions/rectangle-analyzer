@@ -1,6 +1,7 @@
 ﻿using Rectangles.Core.Models;
 using Rectangles.Core.Services;
 using System.Globalization;
+using System.Text;
 
 const string usage = """
     Run without arguments for examples, or supply eight integers.
@@ -12,10 +13,15 @@ const string usage = """
     Help     --help or -h
     """;
 
-// Remove only the two drawing flags before counting coordinates. This lets
-// either flag move around without treating negative numbers as options.
+// Strip the drawing flags first. Negative coordinates stay in the input.
+//
+// No coordinates     -> run the ten examples
+// Eight coordinates  -> analyze a custom pair
+// --graph or --draw  -> draw either mode
+// --help or -h       -> print usage
+// Invalid input      -> write to stderr and exit with code 1
 var input = args.Where(arg => arg is not ("--graph" or "--draw")).ToArray();
-bool draw = input.Length != args.Length;
+bool showDrawing = input.Length != args.Length;
 
 if (input.Length == 0)
 {
@@ -79,6 +85,13 @@ static Rectangle MakeRectangle(int x1, int y1, int x2, int y2)
         new Point(x2, y2));
 }
 
+// Match the input parser so a printed negative coordinate can be reused
+// even on systems that normally display a different minus sign.
+static string FormatPoint(int x, int y) => FormattableString.Invariant($"({x}, {y})");
+
+static string FormatBounds(Rectangle rectangle) =>
+    $"{FormatPoint(rectangle.Left, rectangle.Bottom)} to {FormatPoint(rectangle.Right, rectangle.Top)}";
+
 void ShowAnalysis(
     string title,
     Rectangle a,
@@ -88,23 +101,27 @@ void ShowAnalysis(
     var points = RectangleAnalyzer.GetIntersectionPoints(a, b);
 
     // A set has no guaranteed order. Sort for reproducible console output.
-    var ordered = points
+    var formattedPoints = points
         .OrderBy(p => p.X)
         .ThenBy(p => p.Y)
-        .Select(p => $"({p.X}, {p.Y})");
+        .Select(point => FormatPoint(point.X, point.Y));
 
     string coordinates = points.Count == 0
         ? "None"
-        : string.Join(", ", ordered);
+        : string.Join(", ", formattedPoints);
 
-    Console.WriteLine(title);
-    Console.WriteLine($"  A                ({a.Left}, {a.Bottom}) to ({a.Right}, {a.Top})");
-    Console.WriteLine($"  B                ({b.Left}, {b.Bottom}) to ({b.Right}, {b.Top})");
+    // Keep the example titles readable on terminals with the ASCII drawing fallback.
+    Console.WriteLine(Console.OutputEncoding.CodePage == Encoding.UTF8.CodePage
+        ? title
+        : title.Replace('—', '-'));
+    Console.WriteLine($"  A                {FormatBounds(a)}");
+    Console.WriteLine($"  B                {FormatBounds(b)}");
     Console.WriteLine($"  A contains B     {RectangleAnalyzer.Contains(a, b)}");
     Console.WriteLine($"  B contains A     {RectangleAnalyzer.Contains(b, a)}");
     Console.WriteLine($"  Boundary points  {coordinates}");
     Console.WriteLine($"  Adjacency        {RectangleAnalyzer.GetAdjacency(a, b)}");
-    if (draw)
+
+    if (showDrawing)
     {
         Console.WriteLine();
         RectangleDrawing.Write(a, b, points);
@@ -122,16 +139,16 @@ void RunExamples()
     Console.WriteLine("Shared edges are represented by their endpoints.");
     Console.WriteLine();
 
-    ShowAnalysis("Two crossings",
+    ShowAnalysis("Intersection — Two crossings",
         a, MakeRectangle(4, 2, 11, 8));
 
-    ShowAnalysis("Four crossings",
+    ShowAnalysis("Intersection — Four crossings",
         a, MakeRectangle(3, -2, 5, 8));
 
     ShowAnalysis("Strict containment",
         a, MakeRectangle(2, 1, 6, 5));
 
-    ShowAnalysis("Two shared edges",
+    ShowAnalysis("Containment — Two shared edges",
         a, MakeRectangle(0, 0, 4, 3));
 
     ShowAnalysis("Proper adjacency",
@@ -143,12 +160,12 @@ void RunExamples()
     ShowAnalysis("Partial adjacency",
         a, MakeRectangle(5, 6, 11, 9));
 
-    ShowAnalysis("Corner contact",
+    ShowAnalysis("Corner contact — No adjacency",
         a, MakeRectangle(8, 6, 11, 9));
 
-    ShowAnalysis("Separate rectangles",
+    ShowAnalysis("Disjoint rectangles",
         a, MakeRectangle(10, 1, 12, 5));
 
-    ShowAnalysis("Identical rectangles",
+    ShowAnalysis("Identical rectangles — Mutual containment",
         a, MakeRectangle(0, 0, 8, 6));
 }

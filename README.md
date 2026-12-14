@@ -115,6 +115,8 @@ uses ASCII symbols when its encoding isn't UTF-8. Redirecting output or setting
 ### Input and errors
 
 - Use signed 32-bit integer coordinates. X increases to the right and Y increases upward.
+- The results and axis labels use the same minus sign (`-`) as the input, so you
+  can copy negative coordinates back into a command on any regional setting.
 - Supply either pair of opposite corners in either order. The console displays the
   normalized bottom-left and top-right corners.
 - Both dimensions must be positive. Equal X coordinates give zero width and equal Y
@@ -214,7 +216,8 @@ and a validation message.
   only the .NET standard libraries.
 - [Rectangles.Tests](tests/Rectangles.Tests) covers the models and algorithms,
   including null arguments, reversed corners, shared boundaries, symmetry, and
-  extreme coordinates. It also runs the console to test both drawing flags.
+  extreme coordinates. Console tests check both drawing flags and use the printed
+  axis labels to verify marker positions, shared edges, and rectangle labels.
   NuGet restores xUnit, its Visual Studio test adapter,
   Microsoft.NET.Test.Sdk, and the Coverlet collector. The [test project](tests/Rectangles.Tests/Rectangles.Tests.csproj)
   specifies package versions.
