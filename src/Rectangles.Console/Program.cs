@@ -1,7 +1,68 @@
 ﻿using Rectangles.Core.Models;
 using Rectangles.Core.Services;
+using System.Globalization;
 
-RunExamples();
+const string usage = """
+    Run without arguments for examples, or supply eight integers.
+    Each group of four gives two opposite corners of one rectangle.
+    Order    Ax1 Ay1 Ax2 Ay2 Bx1 By1 Bx2 By2
+    Example  0 0 8 6 8 2 11 5
+    Help     --help or -h
+    """;
+
+if (args.Length == 0)
+{
+    RunExamples();
+    return 0;
+}
+
+if (args is ["--help"] or ["-h"])
+{
+    Console.WriteLine(usage);
+    return 0;
+}
+
+if (args.Length != 8)
+{
+    Console.Error.WriteLine(usage);
+    return 1;
+}
+
+var a = ParseRectangle("A", args[..4]);
+var b = ParseRectangle("B", args[4..]);
+
+if (a is null || b is null)
+{
+    return 1;
+}
+
+ShowAnalysis("Custom rectangles", a, b);
+return 0;
+
+static Rectangle? ParseRectangle(string name, string[] input)
+{
+    int[] values = new int[4];
+
+    for (int i = 0; i < values.Length; i++)
+    {
+        if (!int.TryParse(input[i], CultureInfo.InvariantCulture, out values[i]))
+        {
+            Console.Error.WriteLine(
+                $"Rectangle {name} requires a 32-bit integer at position {i + 1}.");
+            return null;
+        }
+    }
+
+    try
+    {
+        return MakeRectangle(values[0], values[1], values[2], values[3]);
+    }
+    catch (ArgumentException ex)
+    {
+        Console.Error.WriteLine($"Rectangle {name} - {ex.Message}");
+        return null;
+    }
+}
 
 // convenience function for constructing rectangles from console inputs only.
 // Not used in the unit tests.
