@@ -4,10 +4,20 @@ namespace Rectangles.Core.Services;
 
 public static class RectangleAnalyzer
 {
-    /*
-    * Determines whether the outer rectangle completely contains
-    * the inner rectangle, including shared boundaries.
-    */
+    /// <summary>
+    /// Determines whether the outer rectangle completely contains the inner
+    /// rectangle, including shared boundaries.
+    /// </summary>
+    /// <param name="outerRectangle">The rectangle that may contain the other rectangle.</param>
+    /// <param name="innerRectangle">The rectangle to test for containment.</param>
+    /// <returns>
+    /// <see langword="true"/> if every point of <paramref name="innerRectangle"/>
+    /// lies inside or on the boundary of <paramref name="outerRectangle"/>,
+    /// otherwise <see langword="false"/>. Identical rectangles contain each other.
+    /// </returns>
+    /// <exception cref="ArgumentNullException">
+    /// Either rectangle is <see langword="null"/>.
+    /// </exception>
     public static bool Contains(Rectangle outerRectangle, Rectangle innerRectangle)
     {
         ArgumentNullException.ThrowIfNull(outerRectangle);
@@ -24,7 +34,22 @@ public static class RectangleAnalyzer
         return fitsHorizontally && fitsVertically;
     }
 
-    // Communicates uniqueness and provides a read-only API.
+    /// <summary>
+    /// Finds the unique intersection points of two axis-aligned rectangle boundaries.
+    /// </summary>
+    /// <param name="firstRectangle">The first rectangle to compare.</param>
+    /// <param name="secondRectangle">The second rectangle to compare.</param>
+    /// <returns>
+    /// A set of distinct intersection points, or an empty set if the boundaries
+    /// do not intersect.
+    /// </returns>
+    /// <remarks>
+    /// Each shared line segment contributes its two endpoints. A shared corner
+    /// appears only once. The order of the returned points is unspecified.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException">
+    /// Either rectangle is <see langword="null"/>.
+    /// </exception>
     public static IReadOnlySet<Point> GetIntersectionPoints(
         Rectangle firstRectangle,
         Rectangle secondRectangle)
@@ -76,6 +101,25 @@ public static class RectangleAnalyzer
             }
         }
     }
+
+    /// <summary>
+    /// Classifies the adjacency relationship between two rectangles.
+    /// </summary>
+    /// <param name="firstRectangle">The first rectangle to compare.</param>
+    /// <param name="secondRectangle">The second rectangle to compare.</param>
+    /// <returns>
+    /// <see cref="AdjacencyType.Proper"/> if the shared segment spans both complete sides,
+    /// <see cref="AdjacencyType.SubLine"/> if it spans exactly one complete side,
+    /// <see cref="AdjacencyType.Partial"/> if it spans only part of each side,
+    /// or <see cref="AdjacencyType.None"/> if the rectangles are not adjacent.
+    /// </returns>
+    /// <remarks>
+    /// Opposing sides must share a segment of positive length. Rectangles that
+    /// touch only at a corner or have overlapping interiors are not adjacent.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException">
+    /// Either rectangle is <see langword="null"/>.
+    /// </exception>
     public static AdjacencyType GetAdjacency(
         Rectangle firstRectangle,
         Rectangle secondRectangle)
@@ -83,7 +127,7 @@ public static class RectangleAnalyzer
         ArgumentNullException.ThrowIfNull(firstRectangle);
         ArgumentNullException.ThrowIfNull(secondRectangle);
 
-        // Vertical contingent Shared Edges Checked
+        // Matching vertical sides share a Y interval
         if (firstRectangle.Right == secondRectangle.Left ||
             firstRectangle.Left == secondRectangle.Right)
         {
@@ -94,7 +138,7 @@ public static class RectangleAnalyzer
                 secondRectangle.Top);
         }
 
-        // Horizontal contingent Shared Edges Checked
+        // Matching horizontal sides share an X interval
         if (firstRectangle.Top == secondRectangle.Bottom ||
             firstRectangle.Bottom == secondRectangle.Top)
         {
@@ -105,7 +149,7 @@ public static class RectangleAnalyzer
                 secondRectangle.Right);
         }
 
-        // No contingency means no adjacency
+        // No opposing sides coincide
         return AdjacencyType.None;
     }
 
@@ -119,7 +163,7 @@ public static class RectangleAnalyzer
         int start = Math.Max(aStart, bStart);
         int end = Math.Min(aEnd, bEnd);
 
-        // Eliminate invalid adjacency
+        // Eliminate invalid adjacency. 
         if (start >= end)
             return AdjacencyType.None;
 

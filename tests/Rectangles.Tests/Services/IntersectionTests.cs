@@ -11,15 +11,9 @@ public class IntersectionTests
     [Fact]
     public void OffsetRectangles_ReturnBothCrossings()
     {
-        var b = new Rectangle(
-            new Point(4, 2),
-            new Point(11, 8));
-
-        var points = RectangleAnalyzer.GetIntersectionPoints(A, b);
-
-        Assert.Contains(new Point(8, 2), points);
-        Assert.Contains(new Point(4, 6), points);
-        Assert.Equal(2, points.Count);
+        AssertPoints(4, 2, 11, 8,
+            new Point(8, 2),
+            new Point(4, 6));
     }
 
     // Reusable Helper
@@ -152,7 +146,8 @@ public class IntersectionTests
     /*
      * Test for "Identical Rectangles"
      *
-     * Two identical rectangles share all four boundary points.
+     * Identical rectangles share their entire boundary.
+     * The result contains the four distinct corners.
      */
     [Fact]
     public void IdenticalRectangles_ReturnFourDistinctCorners()

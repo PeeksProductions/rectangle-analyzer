@@ -47,6 +47,14 @@ public sealed class Rectangle
     public long Width => (long) Right - Left;
     public long Height => (long) Top - Bottom;
 
+    /// <summary>
+    /// Creates an axis-aligned rectangle from two opposite corners in either order.
+    /// </summary>
+    /// <param name="firstCorner">Any corner of the rectangle.</param>
+    /// <param name="secondCorner">The corner diagonally opposite <paramref name="firstCorner"/>.</param>
+    /// <exception cref="ArgumentException">
+    /// The corners have the same X or Y coordinate, giving the rectangle zero width or height.
+    /// </exception>
     public Rectangle(Point firstCorner, Point secondCorner)
     {
         // These exceptions prohibit the creation of lines
